@@ -1,0 +1,4437 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>M'Cheyne Bible in a Year Tracker</title>
+  <style>
+    /* ==========================================================================
+       Design Tokens & Theme Variables (Warm Editorial Palette)
+       ========================================================================== */
+    :root {
+      --bg-page: #faf8f5;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f2eee8;
+      --bg-hover: #ebe5dc;
+      --border-color: #e4ddd3;
+      --border-strong: #d1c7b8;
+
+      --text-primary: #1f1d1a;
+      --text-secondary: #5e5850;
+      --text-muted: #8a8277;
+
+      --accent: #8c3b2b;
+      --accent-hover: #732f21;
+      --accent-soft: #f6e8e5;
+
+      --success: #2d6a4f;
+      --success-soft: #e6f2ec;
+
+      --family-color: #8c3b2b;
+      --family-soft: #f6e8e5;
+      --secret-color: #2c5282;
+      --secret-soft: #e6eff8;
+
+      --shadow-sm: 0 1px 2px rgba(31, 29, 26, 0.05);
+      --shadow-md: 0 4px 12px rgba(31, 29, 26, 0.07);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+
+      /* Dark Upper Menu Tokens */
+      --header-bg: #261e1b;
+      --header-border: #3a2f2a;
+      --header-text: #f7f3ee;
+      --header-muted: #bfb4a8;
+      --header-active: #e89674;
+      --header-control-bg: rgba(255, 255, 255, 0.09);
+      --header-control-hover: rgba(255, 255, 255, 0.16);
+      --header-control-border: rgba(255, 255, 255, 0.18);
+
+      --font-serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    [data-theme="dark"] {
+      --bg-page: #141311;
+      --bg-surface: #1e1c19;
+      --bg-subtle: #282521;
+      --bg-hover: #322e29;
+      --border-color: #332f2a;
+      --border-strong: #47413a;
+
+      --text-primary: #f2efe9;
+      --text-secondary: #b5aea3;
+      --text-muted: #857e74;
+
+      --accent: #d97757;
+      --accent-hover: #e58b6e;
+      --accent-soft: rgba(217, 119, 87, 0.16);
+
+      --success: #52b788;
+      --success-soft: rgba(82, 183, 136, 0.15);
+
+      --family-color: #d97757;
+      --family-soft: rgba(217, 119, 87, 0.16);
+      --secret-color: #63a4ff;
+      --secret-soft: rgba(99, 164, 255, 0.16);
+
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.4);
+
+      --header-bg: #0e0c0b;
+      --header-border: #26221e;
+      --header-text: #f5f1eb;
+      --header-muted: #9e968c;
+      --header-active: #e58b6e;
+      --header-control-bg: rgba(255, 255, 255, 0.07);
+      --header-control-hover: rgba(255, 255, 255, 0.14);
+      --header-control-border: rgba(255, 255, 255, 0.14);
+    }
+
+    /* ==========================================================================
+       Base & Reset
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.5;
+      min-height: 100vh;
+      transition: background-color 0.25s ease, color 0.25s ease;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    /* ==========================================================================
+       Layout & Header
+       ========================================================================== */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background-color: var(--header-bg);
+      color: var(--header-text);
+      border-bottom: 1px solid var(--header-border);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
+    }
+
+    .header-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 14px 16px 0;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-portrait {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      object-fit: cover;
+      object-position: center 18%;
+      border: 1.5px solid var(--header-control-border);
+      background: var(--header-control-bg);
+      box-shadow: var(--shadow-sm);
+      flex-shrink: 0;
+      filter: sepia(12%) contrast(1.04);
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background: var(--header-control-bg);
+      color: var(--header-active);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-family: var(--font-serif);
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      line-height: 1.2;
+      color: var(--header-text);
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--header-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pace-select {
+      background: var(--header-control-bg);
+      border: 1px solid var(--header-control-border);
+      border-radius: var(--radius-sm);
+      padding: 7px 10px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--header-text);
+      cursor: pointer;
+      max-width: 170px;
+      transition: background-color 0.15s;
+    }
+
+    .pace-select:hover {
+      background: var(--header-control-hover);
+    }
+
+    .pace-select option {
+      background-color: var(--header-bg);
+      color: var(--header-text);
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.15s, color 0.15s;
+    }
+
+    .icon-btn:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .app-header .icon-btn {
+      background: var(--header-control-bg);
+      border: 1px solid var(--header-control-border);
+      color: var(--header-muted);
+    }
+
+    .app-header .icon-btn:hover {
+      background: var(--header-control-hover);
+      color: var(--header-text);
+    }
+
+    /* Navigation Tabs */
+    .nav-tabs {
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .nav-tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .nav-tab {
+      padding: 10px 16px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--header-muted);
+      border-bottom: 2px solid transparent;
+      white-space: nowrap;
+      transition: color 0.15s, border-color 0.15s;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav-tab:hover {
+      color: var(--header-text);
+    }
+
+    .nav-tab.active {
+      color: var(--header-active);
+      border-bottom-color: var(--header-active);
+    }
+
+    /* Main Container */
+    .main-container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 24px 16px 64px;
+    }
+
+    .view-section {
+      display: none;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .view-section.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ==========================================================================
+       Reusable Components
+       ========================================================================== */
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 0.875rem;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      border: 1px solid var(--border-color);
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-hover);
+    }
+
+    .btn-danger {
+      background: #c53030;
+      color: #ffffff;
+    }
+
+    .btn-danger:hover {
+      background: #9b2c2c;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .badge-family {
+      background: var(--family-soft);
+      color: var(--family-color);
+    }
+
+    .badge-secret {
+      background: var(--secret-soft);
+      color: var(--secret-color);
+    }
+
+    .badge-success {
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    /* Progress Bar */
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: var(--bg-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .progress-fill.complete {
+      background: var(--success);
+    }
+
+    /* ==========================================================================
+       TODAY VIEW
+       ========================================================================== */
+    .today-header-card {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .day-nav-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .day-title-group h2 {
+      font-family: var(--font-serif);
+      font-size: 1.75rem;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .day-meta {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .day-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .daily-progress-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .celebration-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--success-soft);
+      color: var(--success);
+      border: 1px solid var(--success);
+      border-radius: var(--radius-sm);
+      padding: 12px 16px;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    .celebration-banner.visible {
+      display: flex;
+    }
+
+    /* Reading Cards Grid */
+    .readings-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .reading-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 18px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: all 0.18s ease;
+      user-select: none;
+      position: relative;
+    }
+
+    .reading-card:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .reading-card.checked {
+      background: var(--success-soft);
+      border-color: var(--success);
+    }
+
+    .reading-card.dimmed {
+      opacity: 0.48;
+      border-style: dashed;
+    }
+
+    .reading-card.dimmed:hover {
+      opacity: 0.85;
+    }
+
+    .custom-checkbox {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      border: 2px solid var(--border-strong);
+      background: var(--bg-surface);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+      transition: all 0.15s ease;
+      color: #ffffff;
+    }
+
+    .reading-card.checked .custom-checkbox {
+      background: var(--success);
+      border-color: var(--success);
+    }
+
+    .reading-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .reading-track-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .reading-ref {
+      font-family: var(--font-serif);
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.3;
+    }
+
+    .reading-card.checked .reading-ref {
+      text-decoration: line-through;
+      opacity: 0.8;
+    }
+
+    .reading-hint {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* Notes Card */
+    .notes-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .notes-header h3 {
+      font-family: var(--font-serif);
+      font-size: 1.05rem;
+    }
+
+    .save-status {
+      font-size: 0.78rem;
+      color: var(--success);
+      opacity: 0;
+      transition: opacity 0.25s;
+    }
+
+    .save-status.visible {
+      opacity: 1;
+    }
+
+    .notes-textarea {
+      width: 100%;
+      min-height: 110px;
+      padding: 12px 14px;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      background: var(--bg-page);
+      font-size: 0.92rem;
+      line-height: 1.6;
+      resize: vertical;
+      transition: border-color 0.15s;
+    }
+
+    .notes-textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .card-read-btn {
+      margin-top: 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--accent);
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      transition: background-color 0.15s, color 0.15s;
+    }
+
+    .card-read-btn:hover {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .card-actions-row {
+      margin-top: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .card-audio-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--secret-color);
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: var(--secret-soft);
+      text-decoration: none;
+      transition: background-color 0.15s, color 0.15s;
+    }
+
+    .card-audio-link:hover {
+      background: var(--secret-color);
+      color: #ffffff;
+    }
+
+    .audio-day-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-left: 4px solid var(--secret-color);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .audio-day-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-right: 4px;
+      white-space: nowrap;
+    }
+
+    .audio-day-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-decoration: none;
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      border: 1px solid var(--border-color);
+      transition: all 0.15s ease;
+    }
+
+    .audio-day-chip:hover {
+      border-color: var(--secret-color);
+      background: var(--secret-soft);
+      color: var(--secret-color);
+    }
+
+    .audio-day-chip.viva {
+      background: var(--secret-soft);
+      border-color: var(--secret-color);
+      color: var(--secret-color);
+    }
+
+    .audio-day-chip.viva:hover {
+      background: var(--secret-color);
+      color: #ffffff;
+    }
+
+    /* ==========================================================================
+       READ VIEW (Bible Text of the Day)
+       ========================================================================== */
+    .translation-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .trans-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+    }
+
+    .trans-segmented {
+      display: inline-flex;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .trans-seg-btn {
+      padding: 5px 11px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      transition: all 0.15s ease;
+    }
+
+    .trans-seg-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .trans-seg-btn.active {
+      background: var(--bg-surface);
+      color: var(--accent);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .bg-quick-actions {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .bg-action-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      text-decoration: none;
+      font-size: 0.86rem;
+      font-weight: 600;
+      border: 1px solid var(--border-color);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      box-shadow: var(--shadow-sm);
+      transition: all 0.15s ease;
+    }
+
+    .bg-action-link:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .bg-action-link.family-link {
+      border-left: 4px solid var(--family-color);
+    }
+
+    .bg-action-link.secret-link {
+      border-left: 4px solid var(--secret-color);
+    }
+
+    .passage-pills {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .passage-pill {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-color);
+      background: var(--bg-surface);
+      text-align: left;
+      transition: all 0.15s ease;
+    }
+
+    .passage-pill:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-subtle);
+    }
+
+    .passage-pill.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .passage-pill-top {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .passage-pill-ref {
+      font-family: var(--font-serif);
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .passage-pill-done {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--success);
+    }
+
+    .reader-card {
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .reader-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 20px;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .reader-title-wrap {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .reader-title {
+      font-family: var(--font-serif);
+      font-size: 1.35rem;
+      font-weight: 700;
+    }
+
+    .reader-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .font-btn {
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .font-btn:hover {
+      background: var(--bg-hover);
+    }
+
+    .font-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .reader-body {
+      padding: 24px 28px;
+      font-family: var(--font-serif);
+      line-height: 1.85;
+      color: var(--text-primary);
+      max-width: 74ch;
+      margin: 0 auto;
+    }
+
+    .reader-body.parallel-mode {
+      max-width: 100%;
+    }
+
+    .parallel-col-headers {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+      border-bottom: 2px solid var(--border-color);
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+    }
+
+    .parallel-verse-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--bg-subtle);
+    }
+
+    .parallel-verse-row:last-child {
+      border-bottom: none;
+    }
+
+    .parallel-cell {
+      margin: 0;
+    }
+
+    .reader-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px 20px;
+      background: var(--bg-subtle);
+      border-top: 1px solid var(--border-color);
+    }
+
+    .reader-chapter-heading {
+      font-family: var(--font-serif);
+      font-size: 1.2em;
+      font-weight: 700;
+      margin: 22px 0 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border-color);
+      color: var(--accent);
+    }
+
+    .reader-chapter-heading:first-child {
+      margin-top: 0;
+    }
+
+    .reader-verse {
+      margin-bottom: 8px;
+    }
+
+    .verse-num {
+      font-family: var(--font-sans);
+      font-size: 0.72em;
+      font-weight: 700;
+      color: var(--accent);
+      margin-right: 5px;
+      vertical-align: super;
+    }
+
+    .reader-fallback {
+      text-align: center;
+      padding: 36px 20px;
+      font-family: var(--font-sans);
+    }
+
+    .reader-fallback h4 {
+      font-family: var(--font-serif);
+      font-size: 1.2rem;
+      margin-bottom: 8px;
+    }
+
+    .reader-fallback p {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      max-width: 440px;
+      margin: 0 auto 18px;
+    }
+
+    .reader-loading {
+      text-align: center;
+      padding: 40px 20px;
+      font-family: var(--font-sans);
+      color: var(--text-muted);
+      font-size: 0.92rem;
+    }
+
+    .plan-actions-col {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .plan-bg-link {
+      padding: 6px 9px;
+      border-radius: var(--radius-sm);
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .plan-bg-link:hover {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    /* ==========================================================================
+       FULL PLAN VIEW
+       ========================================================================== */
+    .filters-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .search-input, .filter-select {
+      padding: 9px 12px;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface);
+      font-size: 0.88rem;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .search-input:focus, .filter-select:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .plan-count {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .plan-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .plan-day-row {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      display: grid;
+      grid-template-columns: 128px 1fr auto;
+      align-items: center;
+      gap: 14px;
+      transition: border-color 0.15s;
+    }
+
+    .plan-day-row.day-complete {
+      border-left: 4px solid var(--success);
+    }
+
+    .plan-day-date {
+      cursor: pointer;
+    }
+
+    .plan-day-date strong {
+      display: block;
+      font-family: var(--font-serif);
+      font-size: 1rem;
+    }
+
+    .plan-day-date span {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .plan-chips {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .plan-chip {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+      background: var(--bg-page);
+      font-size: 0.82rem;
+      text-align: left;
+      transition: all 0.15s;
+    }
+
+    .plan-chip:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-subtle);
+    }
+
+    .plan-chip.checked {
+      background: var(--success-soft);
+      border-color: var(--success);
+      color: var(--success);
+      font-weight: 600;
+    }
+
+    .plan-chip.dimmed {
+      opacity: 0.45;
+    }
+
+    .chip-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+      border: 1.5px solid var(--border-strong);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      color: #fff;
+    }
+
+    .plan-chip.checked .chip-dot {
+      background: var(--success);
+      border-color: var(--success);
+    }
+
+    .plan-note-btn {
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      background: var(--bg-subtle);
+      white-space: nowrap;
+    }
+
+    .plan-note-btn.has-note {
+      color: var(--accent);
+      background: var(--accent-soft);
+      font-weight: 600;
+    }
+
+    .plan-done-btn {
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .plan-done-btn:hover {
+      border-color: var(--success);
+      color: var(--success);
+      background: var(--success-soft);
+    }
+
+    .plan-done-btn.done {
+      background: var(--success-soft);
+      border-color: var(--success);
+      color: var(--success);
+    }
+
+    /* ==========================================================================
+       DASHBOARD VIEW
+       ========================================================================== */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .stat-value {
+      font-family: var(--font-serif);
+      font-size: 1.9rem;
+      font-weight: 700;
+      line-height: 1.1;
+    }
+
+    .stat-sub {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    .dash-two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .section-title {
+      font-family: var(--font-serif);
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .track-bar-item {
+      margin-bottom: 14px;
+    }
+
+    .track-bar-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .track-bar-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      margin-bottom: 5px;
+    }
+
+    /* 12-Month Bar Chart */
+    .month-chart {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 8px;
+      align-items: end;
+      height: 170px;
+      padding-top: 16px;
+    }
+
+    .month-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: 100%;
+      justify-content: flex-end;
+      gap: 6px;
+    }
+
+    .month-bar-wrap {
+      width: 100%;
+      max-width: 34px;
+      height: 120px;
+      background: var(--bg-subtle);
+      border-radius: 6px;
+      display: flex;
+      align-items: flex-end;
+      overflow: hidden;
+    }
+
+    .month-bar-fill {
+      width: 100%;
+      background: var(--accent);
+      border-radius: 6px 6px 0 0;
+      transition: height 0.4s ease;
+    }
+
+    .month-bar-fill.complete {
+      background: var(--success);
+    }
+
+    .month-pct {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .month-name {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    /* ==========================================================================
+       BOOKS VIEW (66-Book Checklist)
+       ========================================================================== */
+    .books-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .pill-group {
+      display: inline-flex;
+      background: var(--bg-subtle);
+      padding: 4px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+    }
+
+    .pill-btn {
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .pill-btn.active {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .books-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 12px;
+    }
+
+    .book-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .book-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .book-name {
+      font-family: var(--font-serif);
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .book-chapters {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .book-checks {
+      display: flex;
+      gap: 8px;
+    }
+
+    .book-check-btn {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 6px 8px;
+      border-radius: 6px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      border: 1px solid var(--border-color);
+      background: var(--bg-page);
+      color: var(--text-secondary);
+      transition: all 0.15s;
+    }
+
+    .book-check-btn.done {
+      background: var(--success-soft);
+      border-color: var(--success);
+      color: var(--success);
+    }
+
+    /* ==========================================================================
+       FAMILY LITURGY VIEW (30-Min Guided Family Worship)
+       ========================================================================== */
+    .liturgy-timer-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+    }
+
+    .liturgy-timer-display {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    .liturgy-clock {
+      font-family: var(--font-serif);
+      font-size: 1.5rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--accent);
+    }
+
+    .liturgy-clock-meta {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .liturgy-timer-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .liturgy-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .liturgy-step-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-left: 4px solid var(--family-color);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .liturgy-step-card.step-done {
+      border-left-color: var(--success);
+    }
+
+    .liturgy-step-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .liturgy-step-title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .liturgy-step-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      background: var(--family-soft);
+      color: var(--family-color);
+      font-size: 0.82rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .liturgy-step-card.step-done .liturgy-step-num {
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .liturgy-step-title {
+      font-family: var(--font-serif);
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .liturgy-duration-badge {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .liturgy-step-check {
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.78rem;
+      font-weight: 600;
+      border: 1px solid var(--border-color);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      transition: all 0.15s ease;
+    }
+
+    .liturgy-step-check:hover {
+      border-color: var(--success);
+      color: var(--success);
+    }
+
+    .liturgy-step-check.done {
+      background: var(--success-soft);
+      border-color: var(--success);
+      color: var(--success);
+    }
+
+    .liturgy-prayer-box {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 1.02rem;
+      line-height: 1.7;
+      color: var(--text-primary);
+      background: var(--bg-page);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+    }
+
+    .liturgy-input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      background: var(--bg-page);
+      font-size: 0.9rem;
+      transition: border-color 0.15s;
+    }
+
+    .liturgy-input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .liturgy-readings-list {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .liturgy-reading-item {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+      background: var(--bg-page);
+    }
+
+    .liturgy-reading-item.checked {
+      background: var(--success-soft);
+      border-color: var(--success);
+    }
+
+    .liturgy-reading-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .liturgy-reading-ref {
+      font-family: var(--font-serif);
+      font-size: 1.12rem;
+      font-weight: 700;
+    }
+
+    .liturgy-reading-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .liturgy-question-block {
+      margin-bottom: 14px;
+    }
+
+    .liturgy-question-block:last-child {
+      margin-bottom: 0;
+    }
+
+    .liturgy-question-label {
+      display: block;
+      font-family: var(--font-serif);
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+    }
+
+    .liturgy-question-sub {
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      font-weight: 400;
+      color: var(--text-muted);
+      display: block;
+      margin-top: 2px;
+    }
+
+    .liturgy-q-textarea {
+      width: 100%;
+      min-height: 70px;
+      padding: 10px 12px;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      background: var(--bg-page);
+      font-size: 0.88rem;
+      line-height: 1.5;
+      resize: vertical;
+    }
+
+    .liturgy-q-textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    /* ==========================================================================
+       MODAL & TOAST
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      max-width: 460px;
+      width: 100%;
+      padding: 24px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .modal-header h3 {
+      font-family: var(--font-serif);
+      font-size: 1.25rem;
+    }
+
+    .modal-section {
+      padding: 14px 0;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .modal-section:first-of-type {
+      border-top: none;
+      padding-top: 0;
+    }
+
+    .modal-section p {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      margin-bottom: 10px;
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--text-primary);
+      color: var(--bg-page);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 200;
+      box-shadow: var(--shadow-md);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ==========================================================================
+       RESPONSIVE BREAKPOINTS
+       ========================================================================== */
+    @media (max-width: 820px) {
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .dash-two-col {
+        grid-template-columns: 1fr;
+      }
+      .plan-day-row {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+      .plan-chips {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .passage-pills {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .bg-quick-actions {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .readings-grid {
+        grid-template-columns: 1fr;
+      }
+      .liturgy-readings-list {
+        grid-template-columns: 1fr;
+      }
+      .header-top {
+        flex-wrap: wrap;
+      }
+      .pace-select {
+        max-width: 145px;
+      }
+      .month-chart {
+        gap: 4px;
+      }
+      .month-pct {
+        display: none;
+      }
+      .reader-body {
+        padding: 18px 16px;
+      }
+      .parallel-col-headers {
+        display: none;
+      }
+      .parallel-verse-row {
+        grid-template-columns: 1fr;
+        gap: 6px;
+        padding: 10px 0;
+      }
+      .parallel-cell-secondary {
+        color: var(--text-secondary);
+        padding-left: 10px;
+        border-left: 2px solid var(--border-color);
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- ========================================================================
+       Sticky Header & Navigation
+       ======================================================================== -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="header-top">
+        <div class="brand">
+          <img
+            src="https://commons.wikimedia.org/wiki/Special:FilePath/Robert_Murray_McCheyne.jpg?width=160"
+            alt="Robert Murray M'Cheyne (1813–1843)"
+            title="Robert Murray M'Cheyne (1813–1843) · Public Domain (1844)"
+            class="brand-portrait"
+            onerror="this.style.display='none'; document.getElementById('brandFallbackIcon').style.display='flex';"
+          />
+          <div id="brandFallbackIcon" class="brand-icon" aria-hidden="true" style="display:none;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-title">M'Cheyne Bible Plan</div>
+            <div class="brand-sub">OT once · NT &amp; Psalms twice</div>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <select id="paceSelect" class="pace-select" aria-label="Reading Pace Mode">
+            <option value="1year">1-Year (All 4 Tracks)</option>
+            <option value="2year-family">2-Year (Yr 1: Family)</option>
+            <option value="2year-secret">2-Year (Yr 2: Secret)</option>
+          </select>
+
+          <button id="themeToggle" class="icon-btn" title="Toggle Light/Dark Mode" aria-label="Toggle Light/Dark Mode">
+            <svg id="themeIconSun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+              <circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+            </svg>
+            <svg id="themeIconMoon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+          </button>
+
+          <button id="settingsBtn" class="icon-btn" title="Backup & Settings" aria-label="Backup & Settings">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" role="tablist">
+        <button class="nav-tab active" data-view="today" role="tab">Today</button>
+        <button class="nav-tab" data-view="read" role="tab">Read</button>
+        <button class="nav-tab" data-view="liturgy" role="tab">Family Liturgy</button>
+        <button class="nav-tab" data-view="plan" role="tab">Full Plan</button>
+        <button class="nav-tab" data-view="dashboard" role="tab">Dashboard</button>
+        <button class="nav-tab" data-view="books" role="tab">Books (66)</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       Main Content Area
+       ======================================================================== -->
+  <main class="main-container">
+    <!-- 1. TODAY VIEW -->
+    <section id="view-today" class="view-section active">
+      <div class="card today-header-card">
+        <div class="day-nav-row">
+          <div class="day-title-group">
+            <h2 id="todayDateLabel">January 1</h2>
+            <div id="todayDayMeta" class="day-meta">Day 1 of 365</div>
+          </div>
+          <div class="day-controls">
+            <button id="prevDayBtn" class="btn btn-secondary" aria-label="Previous Day">&larr; Prev</button>
+            <button id="jumpTodayBtn" class="btn btn-secondary">Today</button>
+            <button id="nextDayBtn" class="btn btn-secondary" aria-label="Next Day">Next &rarr;</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="daily-progress-row">
+            <span id="dailyProgressText">0 of 4 readings completed</span>
+            <button id="markAllDoneBtn" class="btn btn-primary" style="padding:6px 12px; font-size:0.8rem;">Mark All Done</button>
+          </div>
+          <div class="progress-track">
+            <div id="dailyProgressBar" class="progress-fill" style="width:0%;"></div>
+          </div>
+        </div>
+
+        <div id="celebrationBanner" class="celebration-banner">
+          <span>Well done! All active readings for this day are complete.</span>
+          <span class="badge badge-success">100%</span>
+        </div>
+      </div>
+
+      <div id="todayReadingsGrid" class="readings-grid"></div>
+
+      <div class="card">
+        <div class="notes-header">
+          <h3>Daily Notes &amp; Reflections</h3>
+          <span id="noteSaveStatus" class="save-status">Saved</span>
+        </div>
+        <textarea id="dailyNotesInput" class="notes-textarea" placeholder="Write key verses, prayers, or reflections for this day..."></textarea>
+      </div>
+    </section>
+
+    <!-- 1B. READ VIEW (Bible Text of the Day) -->
+    <section id="view-read" class="view-section">
+      <div class="card today-header-card">
+        <div class="day-nav-row">
+          <div class="day-title-group">
+            <h2 id="readDateLabel">January 1</h2>
+            <div id="readDayMeta" class="day-meta">Day 1 of 365 · Bible Text of the Day</div>
+          </div>
+          <div class="day-controls">
+            <button id="readPrevDayBtn" class="btn btn-secondary" aria-label="Previous Day">&larr; Prev</button>
+            <button id="readJumpTodayBtn" class="btn btn-secondary">Today</button>
+            <button id="readNextDayBtn" class="btn btn-secondary" aria-label="Next Day">Next &rarr;</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="daily-progress-row">
+            <span id="readProgressText">0 of 4 readings completed</span>
+            <span id="readProgressPct" style="font-weight:700; color:var(--text-primary);">0%</span>
+          </div>
+          <div class="progress-track">
+            <div id="readProgressBar" class="progress-fill" style="width:0%;"></div>
+          </div>
+        </div>
+
+        <div class="translation-bar">
+          <div class="trans-group">
+            <span><strong>Family:</strong></span>
+            <div id="familyTransToggle" class="trans-segmented" role="group" aria-label="Family Translation">
+              <button type="button" class="trans-seg-btn active" data-trans="RVR60">RVR60</button>
+              <button type="button" class="trans-seg-btn" data-trans="NVI">NVI</button>
+              <button type="button" class="trans-seg-btn" data-trans="NKJV">NKJV</button>
+            </div>
+          </div>
+          <div class="trans-group">
+            <span><strong>Private:</strong></span>
+            <div id="privateTransToggle" class="trans-segmented" role="group" aria-label="Private Translation">
+              <button type="button" class="trans-seg-btn active" data-trans="NKJV">NKJV</button>
+              <button type="button" class="trans-seg-btn" data-trans="RVR60">RVR60</button>
+              <button type="button" class="trans-seg-btn" data-trans="NVI">NVI</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Bible Gateway Links -->
+      <div class="bg-quick-actions">
+        <a id="bgFamilyAllLink" class="bg-action-link family-link" href="#" target="_blank" rel="noopener noreferrer">
+          <span id="bgFamilyAllLabel">Open Family Readings on Bible Gateway (RVR60)</span>
+          <span>&#8599;</span>
+        </a>
+        <a id="bgPrivateAllLink" class="bg-action-link secret-link" href="#" target="_blank" rel="noopener noreferrer">
+          <span id="bgPrivateAllLabel">Open Private Readings on Bible Gateway (NKJV)</span>
+          <span>&#8599;</span>
+        </a>
+      </div>
+
+      <!-- Daily NVI Experiencia Viva Audio Strip -->
+      <div id="readAudioDayStrip" class="audio-day-strip"></div>
+
+      <!-- 4 Passage Selector Pills -->
+      <div id="readPassagePills" class="passage-pills"></div>
+
+      <!-- In-App Reader Card -->
+      <div class="card reader-card" id="readerCard">
+        <div class="reader-header">
+          <div class="reader-title-wrap">
+            <span id="readerTrackBadge" class="badge badge-family">Family 1</span>
+            <h3 id="readerPassageTitle" class="reader-title">Genesis 1</h3>
+            <span id="readerTransBadge" class="badge" style="background:var(--bg-surface); border:1px solid var(--border-color); color:var(--text-secondary);">RVR60</span>
+          </div>
+          <div class="reader-controls">
+            <button id="readerParallelBtn" class="font-btn" title="Toggle Side-by-Side RVR60 &amp; NKJV" aria-pressed="false">Parallel</button>
+            <button id="readerCopyBtn" class="font-btn" title="Copy passage text">Copy</button>
+            <button id="readerFontDown" class="font-btn" title="Decrease font size" aria-label="Decrease font size">A-</button>
+            <button id="readerFontUp" class="font-btn" title="Increase font size" aria-label="Increase font size">A+</button>
+            <button id="readerMarkDoneBtn" class="btn btn-secondary" style="padding:7px 12px; font-size:0.82rem;">Mark Done</button>
+            <a id="readerAudioLink" class="btn btn-secondary" href="#" target="_blank" rel="noopener noreferrer" style="padding:7px 12px; font-size:0.82rem; text-decoration:none;" title="Listen to NVI Audio on Bible Gateway">&#127911; NVI Audio &#8599;</a>
+            <a id="readerBgLink" class="btn btn-primary" href="#" target="_blank" rel="noopener noreferrer" style="padding:7px 12px; font-size:0.82rem; text-decoration:none;">Bible Gateway &#8599;</a>
+          </div>
+        </div>
+        <div id="readerBody" class="reader-body"></div>
+        <div class="reader-footer">
+          <button id="readerPrevPassageBtn" class="btn btn-secondary">&larr; Prev Reading</button>
+          <button id="readerNextDoneBtn" class="btn btn-primary">Mark Done &amp; Next Reading &rarr;</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1C. FAMILY LITURGY VIEW (30-Minute Guided Family Worship) -->
+    <section id="view-liturgy" class="view-section">
+      <div class="card today-header-card">
+        <div class="day-nav-row">
+          <div class="day-title-group">
+            <h2 id="liturgyDateLabel">January 1</h2>
+            <div id="liturgyDayMeta" class="day-meta">Day 1 of 365 · 30-Minute Family Worship Liturgy</div>
+          </div>
+          <div class="day-controls">
+            <button id="liturgyPrevDayBtn" class="btn btn-secondary" aria-label="Previous Day">&larr; Prev</button>
+            <button id="liturgyJumpTodayBtn" class="btn btn-secondary">Today</button>
+            <button id="liturgyNextDayBtn" class="btn btn-secondary" aria-label="Next Day">Next &rarr;</button>
+          </div>
+        </div>
+
+        <div class="liturgy-timer-bar">
+          <div class="liturgy-timer-display">
+            <span id="liturgyClock" class="liturgy-clock">30:00</span>
+            <span id="liturgyClockMeta" class="liturgy-clock-meta">30-minute family worship pace</span>
+          </div>
+          <div class="liturgy-timer-controls">
+            <div id="liturgyLangToggle" class="trans-segmented" role="group" aria-label="Liturgy Language">
+              <button type="button" class="trans-seg-btn active" data-lang="en">EN</button>
+              <button type="button" class="trans-seg-btn" data-lang="es">ES</button>
+            </div>
+            <button id="liturgyTimerStartBtn" class="btn btn-primary" style="padding:6px 12px; font-size:0.8rem;">Start Timer</button>
+            <button id="liturgyTimerResetBtn" class="btn btn-secondary" style="padding:6px 10px; font-size:0.8rem;">Reset</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="daily-progress-row">
+            <span id="liturgyStepsText">0 of 5 liturgy steps completed</span>
+            <span id="liturgySaveStatus" class="save-status">Saved</span>
+          </div>
+          <div class="progress-track">
+            <div id="liturgyProgressBar" class="progress-fill" style="width:0%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="liturgy-steps">
+        <!-- Step 1: Hymn or Song -->
+        <div class="liturgy-step-card" id="liturgyCard-hymn">
+          <div class="liturgy-step-header">
+            <div class="liturgy-step-title-group">
+              <span class="liturgy-step-num">1</span>
+              <h3 class="liturgy-step-title" id="liturgyTitleHymn">Hymn or Song of Praise</h3>
+              <span class="liturgy-duration-badge">~4 min</span>
+            </div>
+            <button type="button" class="liturgy-step-check" data-step="hymn">Mark Step Done</button>
+          </div>
+          <p id="liturgyHintHymn" style="font-size:0.85rem; color:var(--text-secondary); margin-bottom:10px;">
+            Begin together by singing a psalm, hymn, or spiritual song to prepare your hearts.
+          </p>
+          <input id="liturgySongInput" type="text" class="liturgy-input" placeholder="Tonight's hymn or song (e.g., Doxology, Come Thou Fount, Psalm 23)..." />
+        </div>
+
+        <!-- Step 2: Opening Prayer -->
+        <div class="liturgy-step-card" id="liturgyCard-openPrayer">
+          <div class="liturgy-step-header">
+            <div class="liturgy-step-title-group">
+              <span class="liturgy-step-num">2</span>
+              <h3 class="liturgy-step-title" id="liturgyTitleOpenPrayer">Opening Prayer</h3>
+              <span class="liturgy-duration-badge">~2 min</span>
+            </div>
+            <button type="button" class="liturgy-step-check" data-step="openPrayer">Mark Step Done</button>
+          </div>
+          <div id="liturgyOpenPrayerText" class="liturgy-prayer-box"></div>
+        </div>
+
+        <!-- Step 3: Family Reading of the Day -->
+        <div class="liturgy-step-card" id="liturgyCard-reading">
+          <div class="liturgy-step-header">
+            <div class="liturgy-step-title-group">
+              <span class="liturgy-step-num">3</span>
+              <h3 class="liturgy-step-title" id="liturgyTitleReading">Family Reading of the Day</h3>
+              <span class="liturgy-duration-badge">~10 min</span>
+            </div>
+            <button type="button" class="liturgy-step-check" data-step="reading">Mark Step Done</button>
+          </div>
+          <p id="liturgyHintReading" style="font-size:0.85rem; color:var(--text-secondary); margin-bottom:12px;">
+            Read today's M'Cheyne Family passages aloud together. Checkmarks sync automatically with your tracker.
+          </p>
+          <div id="liturgyReadingsContainer" class="liturgy-readings-list"></div>
+        </div>
+
+        <!-- Step 4: Discussion Questions -->
+        <div class="liturgy-step-card" id="liturgyCard-questions">
+          <div class="liturgy-step-header">
+            <div class="liturgy-step-title-group">
+              <span class="liturgy-step-num">4</span>
+              <h3 class="liturgy-step-title" id="liturgyTitleQuestions">Family Discussion</h3>
+              <span class="liturgy-duration-badge">~9 min</span>
+            </div>
+            <button type="button" class="liturgy-step-check" data-step="questions">Mark Step Done</button>
+          </div>
+
+          <div class="liturgy-question-block">
+            <label for="liturgyQ1" class="liturgy-question-label" id="liturgyQ1Label">
+              1) What can you learn about God / how do you see Christ?
+            </label>
+            <textarea id="liturgyQ1" class="liturgy-q-textarea" placeholder="Attributes of God, promises, or how this passage points to Jesus..."></textarea>
+          </div>
+
+          <div class="liturgy-question-block">
+            <label for="liturgyQ2" class="liturgy-question-label" id="liturgyQ2Label">
+              2) What can you learn about the human condition?
+            </label>
+            <textarea id="liturgyQ2" class="liturgy-q-textarea" placeholder="Our need, sin, weakness, faith, obedience, or heart posture..."></textarea>
+          </div>
+
+          <div class="liturgy-question-block">
+            <label for="liturgyQ3" class="liturgy-question-label" id="liturgyQ3Label">
+              3) Where can you see the gospel or elements of the gospel?
+            </label>
+            <textarea id="liturgyQ3" class="liturgy-q-textarea" placeholder="Grace, redemption, sacrifice, forgiveness, hope, or renewal..."></textarea>
+          </div>
+        </div>
+
+        <!-- Step 5: Closing Prayer -->
+        <div class="liturgy-step-card" id="liturgyCard-closePrayer">
+          <div class="liturgy-step-header">
+            <div class="liturgy-step-title-group">
+              <span class="liturgy-step-num">5</span>
+              <h3 class="liturgy-step-title" id="liturgyTitleClosePrayer">Closing Prayer</h3>
+              <span class="liturgy-duration-badge">~5 min</span>
+            </div>
+            <button type="button" class="liturgy-step-check" data-step="closePrayer">Mark Step Done</button>
+          </div>
+          <div id="liturgyClosePrayerText" class="liturgy-prayer-box" style="margin-bottom:12px;"></div>
+          <label for="liturgyPrayerNotes" class="liturgy-question-label" id="liturgyPrayerNotesLabel" style="font-size:0.92rem;">
+            Family Prayer Requests &amp; Praises
+          </label>
+          <textarea id="liturgyPrayerNotes" class="liturgy-q-textarea" placeholder="Pray for one another, your church, neighbors, and gratitude from today's reading..."></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. FULL PLAN VIEW -->
+    <section id="view-plan" class="view-section">
+      <div class="filters-bar">
+        <input id="planSearch" type="search" class="search-input" placeholder="Search by book (e.g., Psalms, Romans, Genesis)..." />
+        <select id="planYearSelect" class="filter-select" aria-label="Plan Start Year"></select>
+        <select id="planMonthFilter" class="filter-select" aria-label="Filter by Month">
+          <option value="all">All Months</option>
+        </select>
+        <select id="planStatusFilter" class="filter-select" aria-label="Filter by Status">
+          <option value="all">All Statuses</option>
+          <option value="incomplete">Incomplete</option>
+          <option value="completed">Completed</option>
+        </select>
+      </div>
+      <div id="planCountLabel" class="plan-count">Showing 365 days</div>
+      <div id="planListContainer" class="plan-list"></div>
+    </section>
+
+    <!-- 3. DASHBOARD VIEW -->
+    <section id="view-dashboard" class="view-section">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Overall Progress</div>
+          <div id="statOverallPct" class="stat-value">0%</div>
+          <div id="statOverallSub" class="stat-sub">0 / 1,460 readings</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Full Days Done</div>
+          <div id="statDaysDone" class="stat-value">0</div>
+          <div class="stat-sub">of 365 days</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Current Streak</div>
+          <div id="statStreak" class="stat-value">0</div>
+          <div class="stat-sub">consecutive full days</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Family vs. Secret</div>
+          <div id="statFamSec" class="stat-value">0 / 0</div>
+          <div class="stat-sub">Family · Secret readings</div>
+        </div>
+      </div>
+
+      <div class="dash-two-col">
+        <div class="card">
+          <h3 class="section-title">4-Track Breakdown</h3>
+          <div id="trackBreakdownContainer"></div>
+        </div>
+        <div class="card">
+          <h3 class="section-title">Pace Summary</h3>
+          <p id="paceSummaryText" style="font-size:0.9rem; color:var(--text-secondary); margin-bottom:14px;"></p>
+          <div style="display:flex; flex-direction:column; gap:10px; font-size:0.86rem;">
+            <div style="display:flex; justify-content:space-between; padding:10px; background:var(--bg-subtle); border-radius:8px;">
+              <span><strong>Family Tracks</strong> (Gen–2 Chr; Gospels, Psalms, Epistles)</span>
+              <span id="dashFamilyPct" style="font-weight:700;">0%</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; padding:10px; background:var(--bg-subtle); border-radius:8px;">
+              <span><strong>Secret Tracks</strong> (Ezra–Mal; Acts–Rev, Gospels, Psalms)</span>
+              <span id="dashSecretPct" style="font-weight:700;">0%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="section-title">12-Month Completion</h3>
+        <div id="monthChartContainer" class="month-chart"></div>
+      </div>
+    </section>
+
+    <!-- 4. BOOKS VIEW (66-Book Checklist) -->
+    <section id="view-books" class="view-section">
+      <div class="books-toolbar">
+        <div class="pill-group" role="group" aria-label="Filter by Testament">
+          <button class="pill-btn active" data-testament="all">All (66)</button>
+          <button class="pill-btn" data-testament="OT">Old Testament (39)</button>
+          <button class="pill-btn" data-testament="NT">New Testament (27)</button>
+        </div>
+        <div id="booksSummaryLabel" style="font-size:0.86rem; color:var(--text-secondary);"></div>
+      </div>
+      <div id="booksGridContainer" class="books-grid"></div>
+    </section>
+  </main>
+
+  <!-- ========================================================================
+       Settings & Backup Modal
+       ======================================================================== -->
+  <div id="settingsModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="settingsModalTitle">Backup &amp; Settings</h3>
+        <button id="closeSettingsBtn" class="icon-btn" aria-label="Close">&times;</button>
+      </div>
+
+      <div class="modal-section">
+        <p>Export your reading progress, notes, and book checklist as a JSON file to back up or transfer to another device.</p>
+        <div class="modal-actions">
+          <button id="exportJsonBtn" class="btn btn-primary">Export JSON</button>
+          <label class="btn btn-secondary" style="cursor:pointer;">
+            Import JSON
+            <input id="importJsonInput" type="file" accept="application/json" style="display:none;" />
+          </label>
+        </div>
+      </div>
+
+      <div class="modal-section">
+        <p>Need a fresh start? Clear all saved checkmarks and notes.</p>
+        <div id="resetConfirmArea" class="modal-actions">
+          <button id="requestResetBtn" class="btn btn-secondary" style="color:#c53030;">Reset All Progress</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    /* ========================================================================
+       1. M'CHEYNE 365-DAY READING PLAN (EXACT CALENDAR FROM calendar.pdf)
+       ======================================================================== */
+    const MONTHS = [
+      { name: "January", short: "Jan", days: 31, motto: "This is my beloved Son, in whom I am well pleased; hear ye him." },
+      { name: "February", short: "Feb", days: 28, motto: "I have esteemed the words of his mouth more than my necessary food." },
+      { name: "March", short: "Mar", days: 31, motto: "Mary kept all these things, and pondered them in her heart." },
+      { name: "April", short: "Apr", days: 30, motto: "O send out thy light and thy truth; let them lead me." },
+      { name: "May", short: "May", days: 31, motto: "From a child thou hast known the holy Scriptures." },
+      { name: "June", short: "Jun", days: 30, motto: "Blessed is he that readeth and they that hear." },
+      { name: "July", short: "Jul", days: 31, motto: "They received the word with all readiness of mind, and searched the Scriptures daily." },
+      { name: "August", short: "Aug", days: 31, motto: "Speak, Lord; for thy servant heareth." },
+      { name: "September", short: "Sep", days: 30, motto: "The Law of the Lord is perfect, converting the soul." },
+      { name: "October", short: "Oct", days: 31, motto: "O how I love thy law! It is my meditation all the day." },
+      { name: "November", short: "Nov", days: 30, motto: "As new-born babes, desire the sincere milk of the word, that ye may grow thereby." },
+      { name: "December", short: "Dec", days: 31, motto: "The law of his God is in his heart; none of his steps shall slide." }
+    ];
+
+    const TRACK_DEFS = {
+      f1: {
+        id: "f1",
+        name: "Family 1",
+        group: "family",
+        subtitle: "Genesis – 2 Chronicles"
+      },
+      f2: {
+        id: "f2",
+        name: "Family 2",
+        group: "family",
+        subtitle: "Gospels, Psalms, Acts – Revelation"
+      },
+      s1: {
+        id: "s1",
+        name: "Secret 1",
+        group: "secret",
+        subtitle: "Ezra – Malachi"
+      },
+      s2: {
+        id: "s2",
+        name: "Secret 2",
+        group: "secret",
+        subtitle: "Acts – Revelation, Gospels, Psalms"
+      }
+    };
+
+    // Exact 365-day schedule [Family 1, Family 2, Secret 1, Secret 2] from calendar.pdf
+    const MCHEYNE_CALENDAR = [
+      // JANUARY (31 days)
+      ["Genesis 1", "Matthew 1", "Ezra 1", "Acts 1"],
+      ["Genesis 2", "Matthew 2", "Ezra 2", "Acts 2"],
+      ["Genesis 3", "Matthew 3", "Ezra 3", "Acts 3"],
+      ["Genesis 4", "Matthew 4", "Ezra 4", "Acts 4"],
+      ["Genesis 5", "Matthew 5", "Ezra 5", "Acts 5"],
+      ["Genesis 6", "Matthew 6", "Ezra 6", "Acts 6"],
+      ["Genesis 7", "Matthew 7", "Ezra 7", "Acts 7"],
+      ["Genesis 8", "Matthew 8", "Ezra 8", "Acts 8"],
+      ["Genesis 9, 10", "Matthew 9", "Ezra 9", "Acts 9"],
+      ["Genesis 11", "Matthew 10", "Ezra 10", "Acts 10"],
+      ["Genesis 12", "Matthew 11", "Nehemiah 1", "Acts 11"],
+      ["Genesis 13", "Matthew 12", "Nehemiah 2", "Acts 12"],
+      ["Genesis 14", "Matthew 13", "Nehemiah 3", "Acts 13"],
+      ["Genesis 15", "Matthew 14", "Nehemiah 4", "Acts 14"],
+      ["Genesis 16", "Matthew 15", "Nehemiah 5", "Acts 15"],
+      ["Genesis 17", "Matthew 16", "Nehemiah 6", "Acts 16"],
+      ["Genesis 18", "Matthew 17", "Nehemiah 7", "Acts 17"],
+      ["Genesis 19", "Matthew 18", "Nehemiah 8", "Acts 18"],
+      ["Genesis 20", "Matthew 19", "Nehemiah 9", "Acts 19"],
+      ["Genesis 21", "Matthew 20", "Nehemiah 10", "Acts 20"],
+      ["Genesis 22", "Matthew 21", "Nehemiah 11", "Acts 21"],
+      ["Genesis 23", "Matthew 22", "Nehemiah 12", "Acts 22"],
+      ["Genesis 24", "Matthew 23", "Nehemiah 13", "Acts 23"],
+      ["Genesis 25", "Matthew 24", "Esther 1", "Acts 24"],
+      ["Genesis 26", "Matthew 25", "Esther 2", "Acts 25"],
+      ["Genesis 27", "Matthew 26", "Esther 3", "Acts 26"],
+      ["Genesis 28", "Matthew 27", "Esther 4", "Acts 27"],
+      ["Genesis 29", "Matthew 28", "Esther 5", "Acts 28"],
+      ["Genesis 30", "Mark 1", "Esther 6", "Romans 1"],
+      ["Genesis 31", "Mark 2", "Esther 7", "Romans 2"],
+      ["Genesis 32", "Mark 3", "Esther 8", "Romans 3"],
+
+      // FEBRUARY (28 days)
+      ["Genesis 33", "Mark 4", "Esther 9, 10", "Romans 4"],
+      ["Genesis 34", "Mark 5", "Job 1", "Romans 5"],
+      ["Genesis 35, 36", "Mark 6", "Job 2", "Romans 6"],
+      ["Genesis 37", "Mark 7", "Job 3", "Romans 7"],
+      ["Genesis 38", "Mark 8", "Job 4", "Romans 8"],
+      ["Genesis 39", "Mark 9", "Job 5", "Romans 9"],
+      ["Genesis 40", "Mark 10", "Job 6", "Romans 10"],
+      ["Genesis 41", "Mark 11", "Job 7", "Romans 11"],
+      ["Genesis 42", "Mark 12", "Job 8", "Romans 12"],
+      ["Genesis 43", "Mark 13", "Job 9", "Romans 13"],
+      ["Genesis 44", "Mark 14", "Job 10", "Romans 14"],
+      ["Genesis 45", "Mark 15", "Job 11", "Romans 15"],
+      ["Genesis 46", "Mark 16", "Job 12", "Romans 16"],
+      ["Genesis 47", "Luke 1:1-38", "Job 13", "1 Corinthians 1"],
+      ["Genesis 48", "Luke 1:39-80", "Job 14", "1 Corinthians 2"],
+      ["Genesis 49", "Luke 2", "Job 15", "1 Corinthians 3"],
+      ["Genesis 50", "Luke 3", "Job 16, 17", "1 Corinthians 4"],
+      ["Exodus 1", "Luke 4", "Job 18", "1 Corinthians 5"],
+      ["Exodus 2", "Luke 5", "Job 19", "1 Corinthians 6"],
+      ["Exodus 3", "Luke 6", "Job 20", "1 Corinthians 7"],
+      ["Exodus 4", "Luke 7", "Job 21", "1 Corinthians 8"],
+      ["Exodus 5", "Luke 8", "Job 22", "1 Corinthians 9"],
+      ["Exodus 6", "Luke 9", "Job 23", "1 Corinthians 10"],
+      ["Exodus 7", "Luke 10", "Job 24", "1 Corinthians 11"],
+      ["Exodus 8", "Luke 11", "Job 25, 26", "1 Corinthians 12"],
+      ["Exodus 9", "Luke 12", "Job 27", "1 Corinthians 13"],
+      ["Exodus 10", "Luke 13", "Job 28", "1 Corinthians 14"],
+      ["Exodus 11, 12:1-21", "Luke 14", "Job 29", "1 Corinthians 15"],
+
+      // MARCH (31 days)
+      ["Exodus 12:22-51", "Luke 15", "Job 30", "1 Corinthians 16"],
+      ["Exodus 13", "Luke 16", "Job 31", "2 Corinthians 1"],
+      ["Exodus 14", "Luke 17", "Job 32", "2 Corinthians 2"],
+      ["Exodus 15", "Luke 18", "Job 33", "2 Corinthians 3"],
+      ["Exodus 16", "Luke 19", "Job 34", "2 Corinthians 4"],
+      ["Exodus 17", "Luke 20", "Job 35", "2 Corinthians 5"],
+      ["Exodus 18", "Luke 21", "Job 36", "2 Corinthians 6"],
+      ["Exodus 19", "Luke 22", "Job 37", "2 Corinthians 7"],
+      ["Exodus 20", "Luke 23", "Job 38", "2 Corinthians 8"],
+      ["Exodus 21", "Luke 24", "Job 39", "2 Corinthians 9"],
+      ["Exodus 22", "John 1", "Job 40", "2 Corinthians 10"],
+      ["Exodus 23", "John 2", "Job 41", "2 Corinthians 11"],
+      ["Exodus 24", "John 3", "Job 42", "2 Corinthians 12"],
+      ["Exodus 25", "John 4", "Proverbs 1", "2 Corinthians 13"],
+      ["Exodus 26", "John 5", "Proverbs 2", "Galatians 1"],
+      ["Exodus 27", "John 6", "Proverbs 3", "Galatians 2"],
+      ["Exodus 28", "John 7", "Proverbs 4", "Galatians 3"],
+      ["Exodus 29", "John 8", "Proverbs 5", "Galatians 4"],
+      ["Exodus 30", "John 9", "Proverbs 6", "Galatians 5"],
+      ["Exodus 31", "John 10", "Proverbs 7", "Galatians 6"],
+      ["Exodus 32", "John 11", "Proverbs 8", "Ephesians 1"],
+      ["Exodus 33", "John 12", "Proverbs 9", "Ephesians 2"],
+      ["Exodus 34", "John 13", "Proverbs 10", "Ephesians 3"],
+      ["Exodus 35", "John 14", "Proverbs 11", "Ephesians 4"],
+      ["Exodus 36", "John 15", "Proverbs 12", "Ephesians 5"],
+      ["Exodus 37", "John 16", "Proverbs 13", "Ephesians 6"],
+      ["Exodus 38", "John 17", "Proverbs 14", "Philippians 1"],
+      ["Exodus 39", "John 18", "Proverbs 15", "Philippians 2"],
+      ["Exodus 40", "John 19", "Proverbs 16", "Philippians 3"],
+      ["Leviticus 1", "John 20", "Proverbs 17", "Philippians 4"],
+      ["Leviticus 2, 3", "John 21", "Proverbs 18", "Colossians 1"],
+
+      // APRIL (30 days)
+      ["Leviticus 4", "Psalms 1, 2", "Proverbs 19", "Colossians 2"],
+      ["Leviticus 5", "Psalms 3, 4", "Proverbs 20", "Colossians 3"],
+      ["Leviticus 6", "Psalms 5, 6", "Proverbs 21", "Colossians 4"],
+      ["Leviticus 7", "Psalms 7, 8", "Proverbs 22", "1 Thessalonians 1"],
+      ["Leviticus 8", "Psalms 9", "Proverbs 23", "1 Thessalonians 2"],
+      ["Leviticus 9", "Psalms 10", "Proverbs 24", "1 Thessalonians 3"],
+      ["Leviticus 10", "Psalms 11, 12", "Proverbs 25", "1 Thessalonians 4"],
+      ["Leviticus 11, 12", "Psalms 13, 14", "Proverbs 26", "1 Thessalonians 5"],
+      ["Leviticus 13", "Psalms 15, 16", "Proverbs 27", "2 Thessalonians 1"],
+      ["Leviticus 14", "Psalms 17", "Proverbs 28", "2 Thessalonians 2"],
+      ["Leviticus 15", "Psalms 18", "Proverbs 29", "2 Thessalonians 3"],
+      ["Leviticus 16", "Psalms 19", "Proverbs 30", "1 Timothy 1"],
+      ["Leviticus 17", "Psalms 20, 21", "Proverbs 31", "1 Timothy 2"],
+      ["Leviticus 18", "Psalms 22", "Ecclesiastes 1", "1 Timothy 3"],
+      ["Leviticus 19", "Psalms 23, 24", "Ecclesiastes 2", "1 Timothy 4"],
+      ["Leviticus 20", "Psalms 25", "Ecclesiastes 3", "1 Timothy 5"],
+      ["Leviticus 21", "Psalms 26, 27", "Ecclesiastes 4", "1 Timothy 6"],
+      ["Leviticus 22", "Psalms 28, 29", "Ecclesiastes 5", "2 Timothy 1"],
+      ["Leviticus 23", "Psalms 30", "Ecclesiastes 6", "2 Timothy 2"],
+      ["Leviticus 24", "Psalms 31", "Ecclesiastes 7", "2 Timothy 3"],
+      ["Leviticus 25", "Psalms 32", "Ecclesiastes 8", "2 Timothy 4"],
+      ["Leviticus 26", "Psalms 33", "Ecclesiastes 9", "Titus 1"],
+      ["Leviticus 27", "Psalms 34", "Ecclesiastes 10", "Titus 2"],
+      ["Numbers 1", "Psalms 35", "Ecclesiastes 11", "Titus 3"],
+      ["Numbers 2", "Psalms 36", "Ecclesiastes 12", "Philemon 1"],
+      ["Numbers 3", "Psalms 37", "Song of Solomon 1", "Hebrews 1"],
+      ["Numbers 4", "Psalms 38", "Song of Solomon 2", "Hebrews 2"],
+      ["Numbers 5", "Psalms 39", "Song of Solomon 3", "Hebrews 3"],
+      ["Numbers 6", "Psalms 40, 41", "Song of Solomon 4", "Hebrews 4"],
+      ["Numbers 7", "Psalms 42, 43", "Song of Solomon 5", "Hebrews 5"],
+
+      // MAY (31 days)
+      ["Numbers 8", "Psalms 44", "Song of Solomon 6", "Hebrews 6"],
+      ["Numbers 9", "Psalms 45", "Song of Solomon 7", "Hebrews 7"],
+      ["Numbers 10", "Psalms 46, 47", "Song of Solomon 8", "Hebrews 8"],
+      ["Numbers 11", "Psalms 48", "Isaiah 1", "Hebrews 9"],
+      ["Numbers 12, 13", "Psalms 49", "Isaiah 2", "Hebrews 10"],
+      ["Numbers 14", "Psalms 50", "Isaiah 3, 4", "Hebrews 11"],
+      ["Numbers 15", "Psalms 51", "Isaiah 5", "Hebrews 12"],
+      ["Numbers 16", "Psalms 52, 53, 54", "Isaiah 6", "Hebrews 13"],
+      ["Numbers 17, 18", "Psalms 55", "Isaiah 7", "James 1"],
+      ["Numbers 19", "Psalms 56, 57", "Isaiah 8, 9:1-7", "James 2"],
+      ["Numbers 20", "Psalms 58, 59", "Isaiah 9:7-21, 10:1-4", "James 3"],
+      ["Numbers 21", "Psalms 60, 61", "Isaiah 10:5-34", "James 4"],
+      ["Numbers 22", "Psalms 62, 63", "Isaiah 11, 12", "James 5"],
+      ["Numbers 23", "Psalms 64, 65", "Isaiah 13", "1 Peter 1"],
+      ["Numbers 24", "Psalms 66, 67", "Isaiah 14", "1 Peter 2"],
+      ["Numbers 25", "Psalms 68", "Isaiah 15", "1 Peter 3"],
+      ["Numbers 26", "Psalms 69", "Isaiah 16", "1 Peter 4"],
+      ["Numbers 27", "Psalms 70, 71", "Isaiah 17, 18", "1 Peter 5"],
+      ["Numbers 28", "Psalms 72", "Isaiah 19, 20", "2 Peter 1"],
+      ["Numbers 29", "Psalms 73", "Isaiah 21", "2 Peter 2"],
+      ["Numbers 30", "Psalms 74", "Isaiah 22", "2 Peter 3"],
+      ["Numbers 31", "Psalms 75, 76", "Isaiah 23", "1 John 1"],
+      ["Numbers 32", "Psalms 77", "Isaiah 24", "1 John 2"],
+      ["Numbers 33", "Psalms 78:1-37", "Isaiah 25", "1 John 3"],
+      ["Numbers 34", "Psalms 78:38-72", "Isaiah 26", "1 John 4"],
+      ["Numbers 35", "Psalms 79", "Isaiah 27", "1 John 5"],
+      ["Numbers 36", "Psalms 80", "Isaiah 28", "2 John 1"],
+      ["Deuteronomy 1", "Psalms 81, 82", "Isaiah 29", "3 John 1"],
+      ["Deuteronomy 2", "Psalms 83, 84", "Isaiah 30", "Jude 1"],
+      ["Deuteronomy 3", "Psalms 85", "Isaiah 31", "Revelation 1"],
+      ["Deuteronomy 4", "Psalms 86, 87", "Isaiah 32", "Revelation 2"],
+
+      // JUNE (30 days)
+      ["Deuteronomy 5", "Psalms 88", "Isaiah 33", "Revelation 3"],
+      ["Deuteronomy 6", "Psalms 89", "Isaiah 34", "Revelation 4"],
+      ["Deuteronomy 7", "Psalms 90", "Isaiah 35", "Revelation 5"],
+      ["Deuteronomy 8", "Psalms 91", "Isaiah 36", "Revelation 6"],
+      ["Deuteronomy 9", "Psalms 92, 93", "Isaiah 37", "Revelation 7"],
+      ["Deuteronomy 10", "Psalms 94", "Isaiah 38", "Revelation 8"],
+      ["Deuteronomy 11", "Psalms 95, 96", "Isaiah 39", "Revelation 9"],
+      ["Deuteronomy 12", "Psalms 97, 98", "Isaiah 40", "Revelation 10"],
+      ["Deuteronomy 13, 14", "Psalms 99, 100, 101", "Isaiah 41", "Revelation 11"],
+      ["Deuteronomy 15", "Psalms 102", "Isaiah 42", "Revelation 12"],
+      ["Deuteronomy 16", "Psalms 103", "Isaiah 43", "Revelation 13"],
+      ["Deuteronomy 17", "Psalms 104", "Isaiah 44", "Revelation 14"],
+      ["Deuteronomy 18", "Psalms 105", "Isaiah 45", "Revelation 15"],
+      ["Deuteronomy 19", "Psalms 106", "Isaiah 46", "Revelation 16"],
+      ["Deuteronomy 20", "Psalms 107", "Isaiah 47", "Revelation 17"],
+      ["Deuteronomy 21", "Psalms 108, 109", "Isaiah 48", "Revelation 18"],
+      ["Deuteronomy 22", "Psalms 110, 111", "Isaiah 49", "Revelation 19"],
+      ["Deuteronomy 23", "Psalms 112, 113", "Isaiah 50", "Revelation 20"],
+      ["Deuteronomy 24", "Psalms 114, 115", "Isaiah 51", "Revelation 21"],
+      ["Deuteronomy 25", "Psalms 116", "Isaiah 52", "Revelation 22"],
+      ["Deuteronomy 26", "Psalms 117, 118", "Isaiah 53", "Matthew 1"],
+      ["Deuteronomy 27, 28:1-19", "Psalms 119:1-24", "Isaiah 54", "Matthew 2"],
+      ["Deuteronomy 28:20-68", "Psalms 119:25-48", "Isaiah 55", "Matthew 3"],
+      ["Deuteronomy 29", "Psalms 119:49-72", "Isaiah 56", "Matthew 4"],
+      ["Deuteronomy 30", "Psalms 119:73-96", "Isaiah 57", "Matthew 5"],
+      ["Deuteronomy 31", "Psalms 119:97-120", "Isaiah 58", "Matthew 6"],
+      ["Deuteronomy 32", "Psalms 119:121-144", "Isaiah 59", "Matthew 7"],
+      ["Deuteronomy 33, 34", "Psalms 119:145-176", "Isaiah 60", "Matthew 8"],
+      ["Joshua 1", "Psalms 120, 121, 122", "Isaiah 61", "Matthew 9"],
+      ["Joshua 2", "Psalms 123, 124, 125", "Isaiah 62", "Matthew 10"],
+
+      // JULY (31 days)
+      ["Joshua 3", "Psalms 126, 127, 128", "Isaiah 63", "Matthew 11"],
+      ["Joshua 4", "Psalms 129, 130, 131", "Isaiah 64", "Matthew 12"],
+      ["Joshua 5, 6:1-5", "Psalms 132, 133, 134", "Isaiah 65", "Matthew 13"],
+      ["Joshua 6:6-27", "Psalms 135, 136", "Isaiah 66", "Matthew 14"],
+      ["Joshua 7", "Psalms 137, 138", "Jeremiah 1", "Matthew 15"],
+      ["Joshua 8", "Psalms 139", "Jeremiah 2", "Matthew 16"],
+      ["Joshua 9", "Psalms 140, 141", "Jeremiah 3", "Matthew 17"],
+      ["Joshua 10", "Psalms 142, 143", "Jeremiah 4", "Matthew 18"],
+      ["Joshua 11", "Psalms 144", "Jeremiah 5", "Matthew 19"],
+      ["Joshua 12, 13", "Psalms 145", "Jeremiah 6", "Matthew 20"],
+      ["Joshua 14, 15", "Psalms 146, 147", "Jeremiah 7", "Matthew 21"],
+      ["Joshua 16, 17", "Psalms 148", "Jeremiah 8", "Matthew 22"],
+      ["Joshua 18, 19", "Psalms 149, 150", "Jeremiah 9", "Matthew 23"],
+      ["Joshua 20, 21", "Acts 1", "Jeremiah 10", "Matthew 24"],
+      ["Joshua 22", "Acts 2", "Jeremiah 11", "Matthew 25"],
+      ["Joshua 23", "Acts 3", "Jeremiah 12", "Matthew 26"],
+      ["Joshua 24", "Acts 4", "Jeremiah 13", "Matthew 27"],
+      ["Judges 1", "Acts 5", "Jeremiah 14", "Matthew 28"],
+      ["Judges 2", "Acts 6", "Jeremiah 15", "Mark 1"],
+      ["Judges 3", "Acts 7", "Jeremiah 16", "Mark 2"],
+      ["Judges 4", "Acts 8", "Jeremiah 17", "Mark 3"],
+      ["Judges 5", "Acts 9", "Jeremiah 18", "Mark 4"],
+      ["Judges 6", "Acts 10", "Jeremiah 19", "Mark 5"],
+      ["Judges 7", "Acts 11", "Jeremiah 20", "Mark 6"],
+      ["Judges 8", "Acts 12", "Jeremiah 21", "Mark 7"],
+      ["Judges 9", "Acts 13", "Jeremiah 22", "Mark 8"],
+      ["Judges 10, 11:1-11", "Acts 14", "Jeremiah 23", "Mark 9"],
+      ["Judges 11:12-40", "Acts 15", "Jeremiah 24", "Mark 10"],
+      ["Judges 12", "Acts 16", "Jeremiah 25", "Mark 11"],
+      ["Judges 13", "Acts 17", "Jeremiah 26", "Mark 12"],
+      ["Judges 14", "Acts 18", "Jeremiah 27", "Mark 13"],
+
+      // AUGUST (31 days)
+      ["Judges 15", "Acts 19", "Jeremiah 28", "Mark 14"],
+      ["Judges 16", "Acts 20", "Jeremiah 29", "Mark 15"],
+      ["Judges 17", "Acts 21", "Jeremiah 30, 31", "Mark 16"],
+      ["Judges 18", "Acts 22", "Jeremiah 32", "Psalms 1, 2"],
+      ["Judges 19", "Acts 23", "Jeremiah 33", "Psalms 3, 4"],
+      ["Judges 20", "Acts 24", "Jeremiah 34", "Psalms 5, 6"],
+      ["Judges 21", "Acts 25", "Jeremiah 35", "Psalms 7, 8"],
+      ["Ruth 1", "Acts 26", "Jeremiah 36, 45", "Psalms 9"],
+      ["Ruth 2", "Acts 27", "Jeremiah 37", "Psalms 10"],
+      ["Ruth 3, 4", "Acts 28", "Jeremiah 38", "Psalms 11, 12"],
+      ["1 Samuel 1", "Romans 1", "Jeremiah 39", "Psalms 13, 14"],
+      ["1 Samuel 2", "Romans 2", "Jeremiah 40", "Psalms 15, 16"],
+      ["1 Samuel 3", "Romans 3", "Jeremiah 41", "Psalms 17"],
+      ["1 Samuel 4", "Romans 4", "Jeremiah 42", "Psalms 18"],
+      ["1 Samuel 5, 6", "Romans 5", "Jeremiah 43", "Psalms 19"],
+      ["1 Samuel 7, 8", "Romans 6", "Jeremiah 44", "Psalms 20, 21"],
+      ["1 Samuel 9", "Romans 7", "Jeremiah 46", "Psalms 22"],
+      ["1 Samuel 10", "Romans 8", "Jeremiah 47", "Psalms 23, 24"],
+      ["1 Samuel 11", "Romans 9", "Jeremiah 48", "Psalms 25"],
+      ["1 Samuel 12", "Romans 10", "Jeremiah 49", "Psalms 26, 27"],
+      ["1 Samuel 13", "Romans 11", "Jeremiah 50", "Psalms 28, 29"],
+      ["1 Samuel 14", "Romans 12", "Jeremiah 51", "Psalms 30"],
+      ["1 Samuel 15", "Romans 13", "Jeremiah 52", "Psalms 31"],
+      ["1 Samuel 16", "Romans 14", "Lamentations 1", "Psalms 32"],
+      ["1 Samuel 17", "Romans 15", "Lamentations 2", "Psalms 33"],
+      ["1 Samuel 18", "Romans 16", "Lamentations 3", "Psalms 34"],
+      ["1 Samuel 19", "1 Corinthians 1", "Lamentations 4", "Psalms 35"],
+      ["1 Samuel 20", "1 Corinthians 2", "Lamentations 5", "Psalms 36"],
+      ["1 Samuel 21, 22", "1 Corinthians 3", "Ezekiel 1", "Psalms 37"],
+      ["1 Samuel 23", "1 Corinthians 4", "Ezekiel 2", "Psalms 38"],
+      ["1 Samuel 24", "1 Corinthians 5", "Ezekiel 3", "Psalms 39"],
+
+      // SEPTEMBER (30 days)
+      ["1 Samuel 25", "1 Corinthians 6", "Ezekiel 4", "Psalms 40, 41"],
+      ["1 Samuel 26", "1 Corinthians 7", "Ezekiel 5", "Psalms 42, 43"],
+      ["1 Samuel 27", "1 Corinthians 8", "Ezekiel 6", "Psalms 44"],
+      ["1 Samuel 28", "1 Corinthians 9", "Ezekiel 7", "Psalms 45"],
+      ["1 Samuel 29, 30", "1 Corinthians 10", "Ezekiel 8", "Psalms 46, 47"],
+      ["1 Samuel 31", "1 Corinthians 11", "Ezekiel 9", "Psalms 48"],
+      ["2 Samuel 1", "1 Corinthians 12", "Ezekiel 10", "Psalms 49"],
+      ["2 Samuel 2", "1 Corinthians 13", "Ezekiel 11", "Psalms 50"],
+      ["2 Samuel 3", "1 Corinthians 14", "Ezekiel 12", "Psalms 51"],
+      ["2 Samuel 4, 5", "1 Corinthians 15", "Ezekiel 13", "Psalms 52, 53, 54"],
+      ["2 Samuel 6", "1 Corinthians 16", "Ezekiel 14", "Psalms 55"],
+      ["2 Samuel 7", "2 Corinthians 1", "Ezekiel 15", "Psalms 56, 57"],
+      ["2 Samuel 8, 9", "2 Corinthians 2", "Ezekiel 16", "Psalms 58, 59"],
+      ["2 Samuel 10", "2 Corinthians 3", "Ezekiel 17", "Psalms 60, 61"],
+      ["2 Samuel 11", "2 Corinthians 4", "Ezekiel 18", "Psalms 62, 63"],
+      ["2 Samuel 12", "2 Corinthians 5", "Ezekiel 19", "Psalms 64, 65"],
+      ["2 Samuel 13", "2 Corinthians 6", "Ezekiel 20", "Psalms 66, 67"],
+      ["2 Samuel 14", "2 Corinthians 7", "Ezekiel 21", "Psalms 68"],
+      ["2 Samuel 15", "2 Corinthians 8", "Ezekiel 22", "Psalms 69"],
+      ["2 Samuel 16", "2 Corinthians 9", "Ezekiel 23", "Psalms 70, 71"],
+      ["2 Samuel 17", "2 Corinthians 10", "Ezekiel 24", "Psalms 72"],
+      ["2 Samuel 18", "2 Corinthians 11", "Ezekiel 25", "Psalms 73"],
+      ["2 Samuel 19", "2 Corinthians 12", "Ezekiel 26", "Psalms 74"],
+      ["2 Samuel 20", "2 Corinthians 13", "Ezekiel 27", "Psalms 75, 76"],
+      ["2 Samuel 21", "Galatians 1", "Ezekiel 28", "Psalms 77"],
+      ["2 Samuel 22", "Galatians 2", "Ezekiel 29", "Psalms 78:1-37"],
+      ["2 Samuel 23", "Galatians 3", "Ezekiel 30", "Psalms 78:38-72"],
+      ["2 Samuel 24", "Galatians 4", "Ezekiel 31", "Psalms 79"],
+      ["1 Kings 1", "Galatians 5", "Ezekiel 32", "Psalms 80"],
+      ["1 Kings 2", "Galatians 6", "Ezekiel 33", "Psalms 81, 82"],
+
+      // OCTOBER (31 days)
+      ["1 Kings 3", "Ephesians 1", "Ezekiel 34", "Psalms 83, 84"],
+      ["1 Kings 4, 5", "Ephesians 2", "Ezekiel 35", "Psalms 85"],
+      ["1 Kings 6", "Ephesians 3", "Ezekiel 36", "Psalms 86"],
+      ["1 Kings 7", "Ephesians 4", "Ezekiel 37", "Psalms 87, 88"],
+      ["1 Kings 8", "Ephesians 5", "Ezekiel 38", "Psalms 89"],
+      ["1 Kings 9", "Ephesians 6", "Ezekiel 39", "Psalms 90"],
+      ["1 Kings 10", "Philippians 1", "Ezekiel 40", "Psalms 91"],
+      ["1 Kings 11", "Philippians 2", "Ezekiel 41", "Psalms 92, 93"],
+      ["1 Kings 12", "Philippians 3", "Ezekiel 42", "Psalms 94"],
+      ["1 Kings 13", "Philippians 4", "Ezekiel 43", "Psalms 95, 96"],
+      ["1 Kings 14", "Colossians 1", "Ezekiel 44", "Psalms 97, 98"],
+      ["1 Kings 15", "Colossians 2", "Ezekiel 45", "Psalms 99, 100, 101"],
+      ["1 Kings 16", "Colossians 3", "Ezekiel 46", "Psalms 102"],
+      ["1 Kings 17", "Colossians 4", "Ezekiel 47", "Psalms 103"],
+      ["1 Kings 18", "1 Thessalonians 1", "Ezekiel 48", "Psalms 104"],
+      ["1 Kings 19", "1 Thessalonians 2", "Daniel 1", "Psalms 105"],
+      ["1 Kings 20", "1 Thessalonians 3", "Daniel 2", "Psalms 106"],
+      ["1 Kings 21", "1 Thessalonians 4", "Daniel 3", "Psalms 107"],
+      ["1 Kings 22", "1 Thessalonians 5", "Daniel 4", "Psalms 108, 109"],
+      ["2 Kings 1", "2 Thessalonians 1", "Daniel 5", "Psalms 110, 111"],
+      ["2 Kings 2", "2 Thessalonians 2", "Daniel 6", "Psalms 112, 113"],
+      ["2 Kings 3", "2 Thessalonians 3", "Daniel 7", "Psalms 114, 115"],
+      ["2 Kings 4", "1 Timothy 1", "Daniel 8", "Psalms 116"],
+      ["2 Kings 5", "1 Timothy 2", "Daniel 9", "Psalms 117, 118"],
+      ["2 Kings 6", "1 Timothy 3", "Daniel 10", "Psalms 119:1-24"],
+      ["2 Kings 7", "1 Timothy 4", "Daniel 11", "Psalms 119:25-48"],
+      ["2 Kings 8", "1 Timothy 5", "Daniel 12", "Psalms 119:49-72"],
+      ["2 Kings 9", "1 Timothy 6", "Hosea 1", "Psalms 119:73-96"],
+      ["2 Kings 10", "2 Timothy 1", "Hosea 2", "Psalms 119:97-120"],
+      ["2 Kings 11, 12", "2 Timothy 2", "Hosea 3, 4", "Psalms 119:121-144"],
+      ["2 Kings 13", "2 Timothy 3", "Hosea 5, 6", "Psalms 119:145-176"],
+
+      // NOVEMBER (30 days)
+      ["2 Kings 14", "2 Timothy 4", "Hosea 7", "Psalms 120, 121, 122"],
+      ["2 Kings 15", "Titus 1", "Hosea 8", "Psalms 123, 124, 125"],
+      ["2 Kings 16", "Titus 2", "Hosea 9", "Psalms 126, 127, 128"],
+      ["2 Kings 17", "Titus 3", "Hosea 10", "Psalms 129, 130, 131"],
+      ["2 Kings 18", "Philemon 1", "Hosea 11", "Psalms 132, 133, 134"],
+      ["2 Kings 19", "Hebrews 1", "Hosea 12", "Psalms 135, 136"],
+      ["2 Kings 20", "Hebrews 2", "Hosea 13", "Psalms 137, 138"],
+      ["2 Kings 21", "Hebrews 3", "Hosea 14", "Psalms 139"],
+      ["2 Kings 22", "Hebrews 4", "Joel 1", "Psalms 140, 141"],
+      ["2 Kings 23", "Hebrews 5", "Joel 2", "Psalms 142"],
+      ["2 Kings 24", "Hebrews 6", "Joel 3", "Psalms 143"],
+      ["2 Kings 25", "Hebrews 7", "Amos 1", "Psalms 144"],
+      ["1 Chronicles 1, 2", "Hebrews 8", "Amos 2", "Psalms 145"],
+      ["1 Chronicles 3, 4", "Hebrews 9", "Amos 3", "Psalms 146, 147"],
+      ["1 Chronicles 5, 6", "Hebrews 10", "Amos 4", "Psalms 148, 149, 150"],
+      ["1 Chronicles 7, 8", "Hebrews 11", "Amos 5", "Luke 1:1-38"],
+      ["1 Chronicles 9, 10", "Hebrews 12", "Amos 6", "Luke 1:39-80"],
+      ["1 Chronicles 11, 12", "Hebrews 13", "Amos 7", "Luke 2"],
+      ["1 Chronicles 13, 14", "James 1", "Amos 8", "Luke 3"],
+      ["1 Chronicles 15", "James 2", "Amos 9", "Luke 4"],
+      ["1 Chronicles 16", "James 3", "Obadiah 1", "Luke 5"],
+      ["1 Chronicles 17", "James 4", "Jonah 1", "Luke 6"],
+      ["1 Chronicles 18", "James 5", "Jonah 2", "Luke 7"],
+      ["1 Chronicles 19, 20", "1 Peter 1", "Jonah 3", "Luke 8"],
+      ["1 Chronicles 21", "1 Peter 2", "Jonah 4", "Luke 9"],
+      ["1 Chronicles 22", "1 Peter 3", "Micah 1", "Luke 10"],
+      ["1 Chronicles 23", "1 Peter 4", "Micah 2", "Luke 11"],
+      ["1 Chronicles 24, 25", "1 Peter 5", "Micah 3", "Luke 12"],
+      ["1 Chronicles 26, 27", "2 Peter 1", "Micah 4", "Luke 13"],
+      ["1 Chronicles 28", "2 Peter 2", "Micah 5", "Luke 14"],
+
+      // DECEMBER (31 days)
+      ["1 Chronicles 29", "2 Peter 3", "Micah 6", "Luke 15"],
+      ["2 Chronicles 1", "1 John 1", "Micah 7", "Luke 16"],
+      ["2 Chronicles 2", "1 John 2", "Nahum 1", "Luke 17"],
+      ["2 Chronicles 3, 4", "1 John 3", "Nahum 2", "Luke 18"],
+      ["2 Chronicles 5, 6:1-11", "1 John 4", "Nahum 3", "Luke 19"],
+      ["2 Chronicles 6:12-42", "1 John 5", "Habakkuk 1", "Luke 20"],
+      ["2 Chronicles 7", "2 John 1", "Habakkuk 2", "Luke 21"],
+      ["2 Chronicles 8", "3 John 1", "Habakkuk 3", "Luke 22"],
+      ["2 Chronicles 9", "Jude 1", "Zephaniah 1", "Luke 23"],
+      ["2 Chronicles 10", "Revelation 1", "Zephaniah 2", "Luke 24"],
+      ["2 Chronicles 11, 12", "Revelation 2", "Zephaniah 3", "John 1"],
+      ["2 Chronicles 13", "Revelation 3", "Haggai 1", "John 2"],
+      ["2 Chronicles 14, 15", "Revelation 4", "Haggai 2", "John 3"],
+      ["2 Chronicles 16", "Revelation 5", "Zechariah 1", "John 4"],
+      ["2 Chronicles 17", "Revelation 6", "Zechariah 2", "John 5"],
+      ["2 Chronicles 18", "Revelation 7", "Zechariah 3", "John 6"],
+      ["2 Chronicles 19, 20", "Revelation 8", "Zechariah 4", "John 7"],
+      ["2 Chronicles 21", "Revelation 9", "Zechariah 5", "John 8"],
+      ["2 Chronicles 22, 23", "Revelation 10", "Zechariah 6", "John 9"],
+      ["2 Chronicles 24", "Revelation 11", "Zechariah 7", "John 10"],
+      ["2 Chronicles 25", "Revelation 12", "Zechariah 8", "John 11"],
+      ["2 Chronicles 26", "Revelation 13", "Zechariah 9", "John 12"],
+      ["2 Chronicles 27, 28", "Revelation 14", "Zechariah 10", "John 13"],
+      ["2 Chronicles 29", "Revelation 15", "Zechariah 11", "John 14"],
+      ["2 Chronicles 30", "Revelation 16", "Zechariah 12, 13:1", "John 15"],
+      ["2 Chronicles 31", "Revelation 17", "Zechariah 13:2-9", "John 16"],
+      ["2 Chronicles 32", "Revelation 18", "Zechariah 14", "John 17"],
+      ["2 Chronicles 33", "Revelation 19", "Malachi 1", "John 18"],
+      ["2 Chronicles 34", "Revelation 20", "Malachi 2", "John 19"],
+      ["2 Chronicles 35", "Revelation 21", "Malachi 3", "John 20"],
+      ["2 Chronicles 36", "Revelation 22", "Malachi 4", "John 21"]
+    ];
+
+    const BIBLE_BOOKS = [
+      // Old Testament (39)
+      { name: "Genesis", ch: 50, t: "OT", reads: 1 },
+      { name: "Exodus", ch: 40, t: "OT", reads: 1 },
+      { name: "Leviticus", ch: 27, t: "OT", reads: 1 },
+      { name: "Numbers", ch: 36, t: "OT", reads: 1 },
+      { name: "Deuteronomy", ch: 34, t: "OT", reads: 1 },
+      { name: "Joshua", ch: 24, t: "OT", reads: 1 },
+      { name: "Judges", ch: 21, t: "OT", reads: 1 },
+      { name: "Ruth", ch: 4, t: "OT", reads: 1 },
+      { name: "1 Samuel", ch: 31, t: "OT", reads: 1 },
+      { name: "2 Samuel", ch: 24, t: "OT", reads: 1 },
+      { name: "1 Kings", ch: 22, t: "OT", reads: 1 },
+      { name: "2 Kings", ch: 25, t: "OT", reads: 1 },
+      { name: "1 Chronicles", ch: 29, t: "OT", reads: 1 },
+      { name: "2 Chronicles", ch: 36, t: "OT", reads: 1 },
+      { name: "Ezra", ch: 10, t: "OT", reads: 1 },
+      { name: "Nehemiah", ch: 13, t: "OT", reads: 1 },
+      { name: "Esther", ch: 10, t: "OT", reads: 1 },
+      { name: "Job", ch: 42, t: "OT", reads: 1 },
+      { name: "Psalms", ch: 150, t: "OT", reads: 2 },
+      { name: "Proverbs", ch: 31, t: "OT", reads: 1 },
+      { name: "Ecclesiastes", ch: 12, t: "OT", reads: 1 },
+      { name: "Song of Solomon", ch: 8, t: "OT", reads: 1 },
+      { name: "Isaiah", ch: 66, t: "OT", reads: 1 },
+      { name: "Jeremiah", ch: 52, t: "OT", reads: 1 },
+      { name: "Lamentations", ch: 5, t: "OT", reads: 1 },
+      { name: "Ezekiel", ch: 48, t: "OT", reads: 1 },
+      { name: "Daniel", ch: 12, t: "OT", reads: 1 },
+      { name: "Hosea", ch: 14, t: "OT", reads: 1 },
+      { name: "Joel", ch: 3, t: "OT", reads: 1 },
+      { name: "Amos", ch: 9, t: "OT", reads: 1 },
+      { name: "Obadiah", ch: 1, t: "OT", reads: 1 },
+      { name: "Jonah", ch: 4, t: "OT", reads: 1 },
+      { name: "Micah", ch: 7, t: "OT", reads: 1 },
+      { name: "Nahum", ch: 3, t: "OT", reads: 1 },
+      { name: "Habakkuk", ch: 3, t: "OT", reads: 1 },
+      { name: "Zephaniah", ch: 3, t: "OT", reads: 1 },
+      { name: "Haggai", ch: 2, t: "OT", reads: 1 },
+      { name: "Zechariah", ch: 14, t: "OT", reads: 1 },
+      { name: "Malachi", ch: 4, t: "OT", reads: 1 },
+      // New Testament (27)
+      { name: "Matthew", ch: 28, t: "NT", reads: 2 },
+      { name: "Mark", ch: 16, t: "NT", reads: 2 },
+      { name: "Luke", ch: 24, t: "NT", reads: 2 },
+      { name: "John", ch: 21, t: "NT", reads: 2 },
+      { name: "Acts", ch: 28, t: "NT", reads: 2 },
+      { name: "Romans", ch: 16, t: "NT", reads: 2 },
+      { name: "1 Corinthians", ch: 16, t: "NT", reads: 2 },
+      { name: "2 Corinthians", ch: 13, t: "NT", reads: 2 },
+      { name: "Galatians", ch: 6, t: "NT", reads: 2 },
+      { name: "Ephesians", ch: 6, t: "NT", reads: 2 },
+      { name: "Philippians", ch: 4, t: "NT", reads: 2 },
+      { name: "Colossians", ch: 4, t: "NT", reads: 2 },
+      { name: "1 Thessalonians", ch: 5, t: "NT", reads: 2 },
+      { name: "2 Thessalonians", ch: 3, t: "NT", reads: 2 },
+      { name: "1 Timothy", ch: 6, t: "NT", reads: 2 },
+      { name: "2 Timothy", ch: 4, t: "NT", reads: 2 },
+      { name: "Titus", ch: 3, t: "NT", reads: 2 },
+      { name: "Philemon", ch: 1, t: "NT", reads: 2 },
+      { name: "Hebrews", ch: 13, t: "NT", reads: 2 },
+      { name: "James", ch: 5, t: "NT", reads: 2 },
+      { name: "1 Peter", ch: 5, t: "NT", reads: 2 },
+      { name: "2 Peter", ch: 3, t: "NT", reads: 2 },
+      { name: "1 John", ch: 5, t: "NT", reads: 2 },
+      { name: "2 John", ch: 1, t: "NT", reads: 2 },
+      { name: "3 John", ch: 1, t: "NT", reads: 2 },
+      { name: "Jude", ch: 1, t: "NT", reads: 2 },
+      { name: "Revelation", ch: 22, t: "NT", reads: 2 }
+    ];
+
+    function makeReadingEntry(label) {
+      const match = label.match(/^((?:[1-3]\s+)?[A-Za-z]+(?:\s+[A-Za-z]+)*?)\s+\d/);
+      const books = match ? [match[1].trim()] : [];
+      return { label, books };
+    }
+
+    /**
+     * Builds the full 365-day plan array (index 0..364) from MCHEYNE_CALENDAR.
+     */
+    function generateFullPlan() {
+      const plan = [];
+      let dayIndex = 0;
+      for (let m = 0; m < 12; m++) {
+        for (let d = 1; d <= MONTHS[m].days; d++) {
+          const [f1, f2, s1, s2] = MCHEYNE_CALENDAR[dayIndex];
+          plan.push({
+            dayIndex,
+            dayNumber: dayIndex + 1,
+            monthIndex: m,
+            monthName: MONTHS[m].name,
+            monthShort: MONTHS[m].short,
+            monthMotto: MONTHS[m].motto,
+            dayOfMonth: d,
+            dateLabel: `${MONTHS[m].name} ${d}`,
+            shortDate: `${MONTHS[m].short} ${d}`,
+            readings: {
+              f1: makeReadingEntry(f1),
+              f2: makeReadingEntry(f2),
+              s1: makeReadingEntry(s1),
+              s2: makeReadingEntry(s2)
+            }
+          });
+          dayIndex++;
+        }
+      }
+      return plan;
+    }
+
+    const PLAN = generateFullPlan();
+
+    /* ========================================================================
+       2. STATE MANAGEMENT & PERSISTENCE
+       ======================================================================== */
+    const STORAGE_KEY = "mcheyne_bible_tracker_v1";
+
+    const defaultState = {
+      checked: {},      // { "0-f1": true, ... }
+      notes: {},        // { "0": "Reflection text..." }
+      bookManual: {},   // { "Genesis-1": true, "Psalms-2": true }
+      liturgy: {},      // { "0": { steps: {}, song: "", q1: "", q2: "", q3: "", prayer: "" } }
+      liturgyLang: "en",// "en" | "es"
+      pace: "1year",    // "1year" | "2year-family" | "2year-secret"
+      planYear: new Date().getFullYear(),
+      theme: "light",   // "light" | "dark"
+      familyTrans: "RVR60",
+      privateTrans: "NKJV",
+      parallelMode: false,
+      readerFontSize: 18
+    };
+
+    let state = loadState();
+    let currentView = "today";
+    let selectedDayIndex = getTodayDayIndex();
+    let selectedReadTrack = "f1";
+    let selectedTestament = "all";
+    let noteSaveTimer = null;
+    let liturgySaveTimer = null;
+    let liturgyTimerSeconds = 30 * 60;
+    let liturgyTimerInterval = null;
+    const chapterCache = {};
+    let currentPlainText = "";
+
+    function normalizeTrans(val, fallback) {
+      return (val === "RVR60" || val === "NVI" || val === "NKJV") ? val : fallback;
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return { ...defaultState };
+        const parsed = JSON.parse(raw);
+        return {
+          checked: parsed.checked || {},
+          notes: parsed.notes || {},
+          bookManual: parsed.bookManual || {},
+          liturgy: parsed.liturgy || {},
+          liturgyLang: parsed.liturgyLang === "es" ? "es" : "en",
+          pace: parsed.pace || "1year",
+          planYear: Number.isInteger(Number(parsed.planYear)) ? Number(parsed.planYear) : new Date().getFullYear(),
+          theme: parsed.theme || "light",
+          familyTrans: normalizeTrans(parsed.familyTrans, "RVR60"),
+          privateTrans: normalizeTrans(parsed.privateTrans, "NKJV"),
+          parallelMode: Boolean(parsed.parallelMode),
+          readerFontSize: parsed.readerFontSize || 18
+        };
+      } catch (e) {
+        return { ...defaultState };
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        showToast("Could not save to local storage.");
+      }
+    }
+
+    function getTodayDayIndex() {
+      const now = new Date();
+      const month = now.getMonth(); // 0..11
+      const date = now.getDate();   // 1..31
+      let idx = 0;
+      for (let m = 0; m < month; m++) {
+        idx += MONTHS[m].days;
+      }
+      // Map Feb 29 to Feb 28 (Day 59)
+      const clampedDate = Math.min(date, MONTHS[month].days);
+      return idx + (clampedDate - 1);
+    }
+
+    function getActiveTracks() {
+      if (state.pace === "2year-family") return ["f1", "f2"];
+      if (state.pace === "2year-secret") return ["s1", "s2"];
+      return ["f1", "f2", "s1", "s2"];
+    }
+
+    function getDisplayYear() {
+      const baseYear = Number(state.planYear) || new Date().getFullYear();
+      return state.pace === "2year-secret" ? baseYear + 1 : baseYear;
+    }
+
+    function getWeekdayShort(monthIndex, dayOfMonth, year) {
+      return new Date(year, monthIndex, dayOfMonth).toLocaleDateString("en-US", { weekday: "short" });
+    }
+
+    function isReadingChecked(dayIndex, trackId) {
+      return Boolean(state.checked[`${dayIndex}-${trackId}`]);
+    }
+
+    function toggleReading(dayIndex, trackId) {
+      const key = `${dayIndex}-${trackId}`;
+      if (state.checked[key]) {
+        delete state.checked[key];
+      } else {
+        state.checked[key] = true;
+      }
+      saveState();
+      renderCurrentView();
+    }
+
+    function toggleDayComplete(dayIndex) {
+      const active = getActiveTracks();
+      const allDone = active.every(t => isReadingChecked(dayIndex, t));
+      for (const t of active) {
+        const key = `${dayIndex}-${t}`;
+        if (allDone) {
+          delete state.checked[key];
+        } else {
+          state.checked[key] = true;
+        }
+      }
+      saveState();
+      renderCurrentView();
+    }
+
+    function isDayComplete(dayIndex) {
+      const active = getActiveTracks();
+      return active.every(t => isReadingChecked(dayIndex, t));
+    }
+
+    /* ========================================================================
+       3. UI HELPERS & THEME
+       ======================================================================== */
+    function applyTheme() {
+      document.documentElement.setAttribute("data-theme", state.theme);
+      document.getElementById("themeIconSun").style.display = state.theme === "dark" ? "block" : "none";
+      document.getElementById("themeIconMoon").style.display = state.theme === "dark" ? "none" : "block";
+    }
+
+    let toastTimeout = null;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    /* ========================================================================
+       4. RENDER: TODAY VIEW
+       ======================================================================== */
+    function renderToday() {
+      const day = PLAN[selectedDayIndex];
+      const activeTracks = getActiveTracks();
+      const todayIdx = getTodayDayIndex();
+      const displayYear = getDisplayYear();
+
+      document.getElementById("todayDateLabel").textContent = `${day.dateLabel}, ${displayYear}`;
+      document.getElementById("todayDayMeta").innerHTML =
+        `Day ${day.dayNumber} of 365${selectedDayIndex === todayIdx ? " · Today" : ""}` +
+        `<div style="font-family:var(--font-serif); font-style:italic; font-size:0.84rem; color:var(--text-muted); margin-top:3px;">“${day.monthMotto}”</div>`;
+
+      const doneCount = activeTracks.filter(t => isReadingChecked(selectedDayIndex, t)).length;
+      const totalCount = activeTracks.length;
+      const pct = Math.round((doneCount / totalCount) * 100);
+
+      document.getElementById("dailyProgressText").textContent =
+        `${doneCount} of ${totalCount} active readings completed`;
+
+      const bar = document.getElementById("dailyProgressBar");
+      bar.style.width = `${pct}%`;
+      bar.classList.toggle("complete", pct === 100);
+
+      const banner = document.getElementById("celebrationBanner");
+      banner.classList.toggle("visible", pct === 100);
+
+      const markAllBtn = document.getElementById("markAllDoneBtn");
+      markAllBtn.textContent = pct === 100 ? "Uncheck All" : "Mark All Done";
+
+      const grid = document.getElementById("todayReadingsGrid");
+      grid.innerHTML = "";
+
+      const trackOrder = ["f1", "f2", "s1", "s2"];
+      for (const tId of trackOrder) {
+        const def = TRACK_DEFS[tId];
+        const reading = day.readings[tId];
+        const checked = isReadingChecked(selectedDayIndex, tId);
+        const isActive = activeTracks.includes(tId);
+
+        const card = document.createElement("div");
+        card.className = `reading-card${checked ? " checked" : ""}${!isActive ? " dimmed" : ""}`;
+        card.setAttribute("role", "checkbox");
+        card.setAttribute("aria-checked", String(checked));
+        card.tabIndex = 0;
+
+        const audioInfo = getNviAudioInfo(reading.label);
+
+        card.innerHTML = `
+          <div class="custom-checkbox" aria-hidden="true">
+            ${checked ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>' : ""}
+          </div>
+          <div class="reading-info">
+            <div class="reading-track-row">
+              <span class="badge ${def.group === "family" ? "badge-family" : "badge-secret"}">${def.name}</span>
+              ${!isActive ? '<span style="font-size:0.72rem; color:var(--text-muted);">Inactive in current pace</span>' : ""}
+            </div>
+            <div class="reading-ref">${reading.label}</div>
+            <div class="reading-hint">${def.subtitle}</div>
+            <div class="card-actions-row">
+              <button type="button" class="card-read-btn" style="margin-top:0;" data-track="${tId}">Read Now (${getTrackTranslation(tId)}) &rarr;</button>
+              <a class="card-audio-link" href="${audioInfo.url}" target="_blank" rel="noopener noreferrer" title="${audioInfo.fullLabel}">&#127911; ${audioInfo.shortLabel} &#8599;</a>
+            </div>
+          </div>
+        `;
+
+        card.querySelector(".card-read-btn").addEventListener("click", e => {
+          e.stopPropagation();
+          selectedReadTrack = tId;
+          switchView("read");
+        });
+
+        card.querySelector(".card-audio-link").addEventListener("click", e => {
+          e.stopPropagation();
+        });
+
+        card.addEventListener("click", () => toggleReading(selectedDayIndex, tId));
+        card.addEventListener("keydown", e => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            toggleReading(selectedDayIndex, tId);
+          }
+        });
+
+        grid.appendChild(card);
+      }
+
+      const notesEl = document.getElementById("dailyNotesInput");
+      notesEl.value = state.notes[selectedDayIndex] || "";
+    }
+
+    /* ========================================================================
+       4B. RENDER: READ VIEW (Bible Text of the Day + Bible Gateway)
+       ======================================================================== */
+    const READ_TRACK_ORDER = ["f1", "f2", "s1", "s2"];
+
+    const OSIS_BOOK_CODES = [
+      // Old Testament (1..39)
+      "Gen", "Exod", "Lev", "Num", "Deut", "Josh", "Judg", "Ruth", "1Sam", "2Sam",
+      "1Kgs", "2Kgs", "1Chr", "2Chr", "Ezra", "Neh", "Esth", "Job", "Ps", "Prov",
+      "Eccl", "Song", "Isa", "Jer", "Lam", "Ezek", "Dan", "Hos", "Joel", "Amos",
+      "Obad", "Jonah", "Mic", "Nah", "Hab", "Zeph", "Hag", "Zech", "Mal",
+      // New Testament (40..66)
+      "Matt", "Mark", "Luke", "John", "Acts", "Rom", "1Cor", "2Cor", "Gal", "Eph",
+      "Phil", "Col", "1Thess", "2Thess", "1Tim", "2Tim", "Titus", "Phlm", "Heb", "Jas",
+      "1Pet", "2Pet", "1John", "2John", "3John", "Jude", "Rev"
+    ];
+
+    const NVI_VIVA_HUB_URL = "https://www.biblegateway.com/resources/audio/?recording=nvi-viva";
+
+    function getTrackTranslation(trackId) {
+      return (trackId === "f1" || trackId === "f2") ? state.familyTrans : state.privateTrans;
+    }
+
+    function getBibleGatewayVersion(trans) {
+      if (trans === "RVR60") return "RVR1960";
+      if (trans === "NVI") return "NVI";
+      return "NKJV";
+    }
+
+    function getBibleGatewayUrl(passageQuery, version) {
+      const normalized = passageQuery.replace(/–/g, "-");
+      const bgVersion = getBibleGatewayVersion(version);
+      return `https://www.biblegateway.com/passage/?search=${encodeURIComponent(normalized)}&version=${encodeURIComponent(bgVersion)}`;
+    }
+
+    /**
+     * Builds the Bible Gateway audio URL for a passage.
+     * New Testament passages link directly to "NVI Experiencia Viva" dramatized audio.
+     * Old Testament passages link to Biblica's NVI audio by Rafael Cruz (since Experiencia Viva is NT-only on Bible Gateway).
+     */
+    function getNviAudioChapters(readingLabel) {
+      const chapters = parseReadingToChapters(readingLabel);
+      return chapters.map(ch => {
+        const osis = OSIS_BOOK_CODES[ch.bookNum - 1] || "Matt";
+        const isNT = ch.bookNum >= 40;
+        const url = isNT
+          ? `https://www.biblegateway.com/audio/viva/nvi/${osis}.${ch.chapter}`
+          : `https://www.biblegateway.com/audio/single/nvi/${osis}.${ch.chapter}`;
+        return {
+          label: `${ch.bookName} ${ch.chapter}`,
+          url,
+          isViva: isNT
+        };
+      });
+    }
+
+    function getNviAudioInfo(readingLabel) {
+      const list = getNviAudioChapters(readingLabel);
+      if (!list.length) {
+        return {
+          url: NVI_VIVA_HUB_URL,
+          shortLabel: "NVI Experiencia Viva",
+          fullLabel: "Listen to NVI Experiencia Viva Audio",
+          isViva: true,
+          chapters: []
+        };
+      }
+      const first = list[0];
+      if (first.isViva) {
+        return {
+          url: first.url,
+          shortLabel: "NVI Experiencia Viva",
+          fullLabel: `Listen: ${first.label} (NVI Experiencia Viva)`,
+          isViva: true,
+          chapters: list
+        };
+      }
+      return {
+        url: first.url,
+        shortLabel: "NVI Audio (OT)",
+        fullLabel: `Listen: ${first.label} (NVI Audio by Rafael Cruz)`,
+        isViva: false,
+        chapters: list
+      };
+    }
+
+    function getBestVivaAudioForDay(day) {
+      for (const tId of ["f2", "s2", "f1", "s1"]) {
+        const info = getNviAudioInfo(day.readings[tId].label);
+        if (info.isViva) {
+          return { ...info, readingLabel: day.readings[tId].label };
+        }
+      }
+      const fallback = getNviAudioInfo(day.readings.f1.label);
+      return { ...fallback, readingLabel: day.readings.f1.label };
+    }
+
+    function parseReadingToChapters(label) {
+      const chapters = [];
+      const segments = label.split(";").map(s => s.trim()).filter(Boolean);
+      for (const seg of segments) {
+        const match = seg.match(/^((?:[1-3]\s+)?[A-Za-z]+(?:\s+[A-Za-z]+)*?)\s+(\d.*)$/);
+        if (!match) continue;
+        const bookName = match[1].trim();
+        const spec = match[2].trim();
+        const bookIdx = BIBLE_BOOKS.findIndex(b => b.name.toLowerCase() === bookName.toLowerCase());
+        if (bookIdx === -1) continue;
+        const bookNum = bookIdx + 1;
+
+        const parts = spec.split(",").map(p => p.trim()).filter(Boolean);
+        for (const part of parts) {
+          // Verse range or single verse (e.g., "12:1-21", "119:145-176", "13:1")
+          const vMatch = part.match(/^(\d+):(\d+)(?:[–-](\d+))?$/);
+          if (vMatch) {
+            const ch = parseInt(vMatch[1], 10);
+            const startV = parseInt(vMatch[2], 10);
+            const endV = vMatch[3] ? parseInt(vMatch[3], 10) : startV;
+            chapters.push({ bookName, bookNum, chapter: ch, startVerse: startV, endVerse: endV });
+            continue;
+          }
+          // Whole chapter or chapter range (e.g., "11", "1-3")
+          const cMatch = part.match(/^(\d+)(?:[–-](\d+))?$/);
+          if (cMatch) {
+            const startCh = parseInt(cMatch[1], 10);
+            const endCh = cMatch[2] ? parseInt(cMatch[2], 10) : startCh;
+            for (let c = startCh; c <= endCh; c++) {
+              chapters.push({ bookName, bookNum, chapter: c, startVerse: null, endVerse: null });
+            }
+          }
+        }
+      }
+      return chapters;
+    }
+
+    function cleanVerseText(raw) {
+      return String(raw || "")
+        .replace(/<S>\d+<\/S>/gi, "")
+        .replace(/<[^>]+>/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    async function fetchChapterVerses(bookNum, chapter, translation) {
+      const apiTrans = translation === "RVR60" ? "RV1960" : "NKJV";
+      const key = `${apiTrans}|${bookNum}|${chapter}`;
+      if (chapterCache[key]) return chapterCache[key];
+
+      const url = `https://bolls.life/get-text/${apiTrans}/${bookNum}/${chapter}/`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const verses = await res.json();
+      if (!Array.isArray(verses) || verses.length === 0) {
+        throw new Error("Empty passage response");
+      }
+      chapterCache[key] = verses;
+      return verses;
+    }
+
+    async function loadPassageIntoReader(readingLabel, translation) {
+      const bodyEl = document.getElementById("readerBody");
+      bodyEl.style.fontSize = `${state.readerFontSize}px`;
+      bodyEl.classList.toggle("parallel-mode", state.parallelMode && translation !== "NVI");
+
+      const bgUrl = getBibleGatewayUrl(readingLabel, translation);
+
+      // NVI is served via Bible Gateway (text + NVI Experiencia Viva audio)
+      if (translation === "NVI") {
+        currentPlainText = "";
+        renderNviLaunchCard(bodyEl, readingLabel, bgUrl);
+        return;
+      }
+
+      const isParallel = state.parallelMode;
+      const secondaryTrans = translation === "RVR60" ? "NKJV" : "RVR60";
+
+      bodyEl.innerHTML = `<div class="reader-loading">Loading ${readingLabel} (${isParallel ? `${translation} + ${secondaryTrans}` : translation})...</div>`;
+      currentPlainText = "";
+
+      const chapters = parseReadingToChapters(readingLabel);
+      if (!chapters.length) {
+        renderReaderFallback(bodyEl, readingLabel, translation, bgUrl);
+        return;
+      }
+
+      try {
+        const htmlParts = [];
+        const plainParts = [`${readingLabel} (${isParallel ? `${translation} / ${secondaryTrans}` : translation})\n`];
+
+        if (isParallel) {
+          htmlParts.push(`
+            <div class="parallel-col-headers">
+              <span>${translation}</span>
+              <span>${secondaryTrans}</span>
+            </div>
+          `);
+        }
+
+        for (const item of chapters) {
+          const heading = item.startVerse !== null
+            ? (item.startVerse === item.endVerse
+                ? `${item.bookName} ${item.chapter}:${item.startVerse}`
+                : `${item.bookName} ${item.chapter}:${item.startVerse}–${item.endVerse}`)
+            : `${item.bookName} ${item.chapter}`;
+
+          const filterByRange = list => item.startVerse === null
+            ? list
+            : list.filter(v => v.verse >= item.startVerse && v.verse <= item.endVerse);
+
+          if (isParallel) {
+            const [rawPrimary, rawSecondary] = await Promise.all([
+              fetchChapterVerses(item.bookNum, item.chapter, translation),
+              fetchChapterVerses(item.bookNum, item.chapter, secondaryTrans)
+            ]);
+            const primaryVerses = filterByRange(rawPrimary);
+            const secondaryVerses = filterByRange(rawSecondary);
+
+            const secMap = new Map();
+            for (const sv of secondaryVerses) {
+              secMap.set(sv.verse, cleanVerseText(sv.text));
+            }
+
+            htmlParts.push(`<h4 class="reader-chapter-heading">${heading}</h4>`);
+            plainParts.push(`\n${heading}`);
+
+            for (const pv of primaryVerses) {
+              const pText = cleanVerseText(pv.text);
+              const sText = secMap.get(pv.verse) || "";
+              if (!pText && !sText) continue;
+              htmlParts.push(`
+                <div class="parallel-verse-row">
+                  <p class="parallel-cell"><sup class="verse-num">${pv.verse}</sup>${pText}</p>
+                  <p class="parallel-cell parallel-cell-secondary"><sup class="verse-num">${pv.verse}</sup>${sText}</p>
+                </div>
+              `);
+              plainParts.push(`${pv.verse} [${translation}] ${pText}\n${pv.verse} [${secondaryTrans}] ${sText}`);
+            }
+          } else {
+            const rawVerses = await fetchChapterVerses(item.bookNum, item.chapter, translation);
+            const verses = filterByRange(rawVerses);
+            htmlParts.push(`<h4 class="reader-chapter-heading">${heading}</h4>`);
+            plainParts.push(`\n${heading}`);
+            for (const v of verses) {
+              const text = cleanVerseText(v.text);
+              if (!text) continue;
+              htmlParts.push(`<p class="reader-verse"><sup class="verse-num">${v.verse}</sup>${text}</p>`);
+              plainParts.push(`${v.verse} ${text}`);
+            }
+          }
+        }
+        bodyEl.innerHTML = htmlParts.join("");
+        currentPlainText = plainParts.join("\n");
+      } catch (err) {
+        renderReaderFallback(bodyEl, readingLabel, translation, bgUrl);
+      }
+    }
+
+    function renderNviLaunchCard(bodyEl, readingLabel, bgUrl) {
+      const audio = getNviAudioInfo(readingLabel);
+      const multiChapterLinks = audio.chapters.length > 1
+        ? `<div style="display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin-bottom:16px;">
+            ${audio.chapters.map(ch => `
+              <a class="audio-day-chip${ch.isViva ? " viva" : ""}" href="${ch.url}" target="_blank" rel="noopener noreferrer">
+                &#127911; ${ch.label} &#8599;
+              </a>
+            `).join("")}
+          </div>`
+        : "";
+
+      bodyEl.innerHTML = `
+        <div class="reader-fallback">
+          <h4>${readingLabel} · Nueva Versión Internacional (NVI)</h4>
+          <p>
+            Read <strong>${readingLabel}</strong> free on Bible Gateway in Spanish (NVI), or listen aloud with
+            ${audio.isViva
+              ? "<strong>NVI Experiencia Viva</strong> dramatized audio."
+              : "<strong>NVI Audio</strong> by Rafael Cruz (<em>NVI Experiencia Viva</em> dramatized audio covers the New Testament)."}
+          </p>
+          <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:10px; margin-bottom:14px;">
+            <a class="btn btn-primary" href="${bgUrl}" target="_blank" rel="noopener noreferrer" style="text-decoration:none; padding:11px 18px;">
+              Read ${readingLabel} (NVI) on Bible Gateway &#8599;
+            </a>
+            <a class="btn btn-secondary" href="${audio.url}" target="_blank" rel="noopener noreferrer" style="text-decoration:none; padding:11px 18px;">
+              &#127911; ${audio.fullLabel} &#8599;
+            </a>
+          </div>
+          ${multiChapterLinks}
+          ${!audio.isViva ? `
+            <div style="font-size:0.82rem; color:var(--text-muted);">
+              Looking for dramatized New Testament audio?
+              <a href="${NVI_VIVA_HUB_URL}" target="_blank" rel="noopener noreferrer" style="color:var(--accent); font-weight:600;">
+                Open NVI Experiencia Viva Audio Index &#8599;
+              </a>
+            </div>
+          ` : ""}
+        </div>
+      `;
+    }
+
+    function renderReaderFallback(bodyEl, readingLabel, translation, bgUrl) {
+      bodyEl.innerHTML = `
+        <div class="reader-fallback">
+          <h4>Read ${readingLabel} (${translation}) on Bible Gateway</h4>
+          <p>Inline text is currently unavailable offline or restricted by the text provider. Open the exact passage directly on Bible Gateway below.</p>
+          <a class="btn btn-primary" href="${bgUrl}" target="_blank" rel="noopener noreferrer" style="text-decoration:none; padding:11px 20px;">
+            Open ${readingLabel} (${translation}) on Bible Gateway &#8599;
+          </a>
+        </div>
+      `;
+    }
+
+    function copyCurrentPassage() {
+      if (!currentPlainText) {
+        showToast("Passage is still loading or unavailable.");
+        return;
+      }
+      const ta = document.createElement("textarea");
+      ta.value = currentPlainText;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast("Passage copied to clipboard!");
+      } catch (e) {
+        showToast("Could not copy passage.");
+      }
+      document.body.removeChild(ta);
+    }
+
+    function updateTranslationToggles() {
+      document.querySelectorAll("#familyTransToggle .trans-seg-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.trans === state.familyTrans);
+      });
+      document.querySelectorAll("#privateTransToggle .trans-seg-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.trans === state.privateTrans);
+      });
+    }
+
+    function renderRead() {
+      const day = PLAN[selectedDayIndex];
+      const todayIdx = getTodayDayIndex();
+      const activeTracks = getActiveTracks();
+      const displayYear = getDisplayYear();
+
+      document.getElementById("readDateLabel").textContent = `${day.dateLabel}, ${displayYear}`;
+      document.getElementById("readDayMeta").textContent =
+        `Day ${day.dayNumber} of 365 · Bible Text of the Day` + (selectedDayIndex === todayIdx ? " · Today" : "");
+
+      // Daily Progress Strip
+      const doneCount = activeTracks.filter(t => isReadingChecked(selectedDayIndex, t)).length;
+      const totalCount = activeTracks.length;
+      const pct = Math.round((doneCount / totalCount) * 100);
+      document.getElementById("readProgressText").textContent = `${doneCount} of ${totalCount} active readings completed`;
+      document.getElementById("readProgressPct").textContent = `${pct}%`;
+      const readBar = document.getElementById("readProgressBar");
+      readBar.style.width = `${pct}%`;
+      readBar.classList.toggle("complete", pct === 100);
+
+      updateTranslationToggles();
+
+      // Update Quick Bible Gateway Links (combined semicolon queries)
+      const famQuery = `${day.readings.f1.label};${day.readings.f2.label}`;
+      const secQuery = `${day.readings.s1.label};${day.readings.s2.label}`;
+
+      const bgFamLink = document.getElementById("bgFamilyAllLink");
+      bgFamLink.href = getBibleGatewayUrl(famQuery, state.familyTrans);
+      document.getElementById("bgFamilyAllLabel").textContent =
+        `Open Family Readings on Bible Gateway (${state.familyTrans})`;
+
+      const bgPrivLink = document.getElementById("bgPrivateAllLink");
+      bgPrivLink.href = getBibleGatewayUrl(secQuery, state.privateTrans);
+      document.getElementById("bgPrivateAllLabel").textContent =
+        `Open Private Readings on Bible Gateway (${state.privateTrans})`;
+
+      // Render Daily NVI Experiencia Viva Audio Strip (all 4 readings for the day)
+      const audioStripEl = document.getElementById("readAudioDayStrip");
+      const dayAudioMeta = [
+        { id: "f1", tag: "Fam 1" },
+        { id: "f2", tag: "Fam 2" },
+        { id: "s1", tag: "Priv 1" },
+        { id: "s2", tag: "Priv 2" }
+      ];
+      audioStripEl.innerHTML = `<span class="audio-day-label">&#127911; Listen to ${day.shortDate} (NVI):</span>` +
+        dayAudioMeta.map(item => {
+          const ref = day.readings[item.id].label;
+          const info = getNviAudioInfo(ref);
+          const badge = info.isViva ? "Experiencia Viva" : "NVI Audio";
+          return `<a class="audio-day-chip${info.isViva ? " viva" : ""}" href="${info.url}" target="_blank" rel="noopener noreferrer" title="${info.fullLabel}">${item.tag}: ${ref} · ${badge} &#8599;</a>`;
+        }).join("");
+
+      // Render 4 Passage Selector Pills
+      const pillsEl = document.getElementById("readPassagePills");
+      pillsEl.innerHTML = "";
+      const trackMeta = [
+        { id: "f1", label: "Family 1", group: "family" },
+        { id: "f2", label: "Family 2", group: "family" },
+        { id: "s1", label: "Private 1", group: "secret" },
+        { id: "s2", label: "Private 2", group: "secret" }
+      ];
+
+      for (const t of trackMeta) {
+        const checked = isReadingChecked(selectedDayIndex, t.id);
+        const trans = getTrackTranslation(t.id);
+        const pill = document.createElement("button");
+        pill.className = `passage-pill${selectedReadTrack === t.id ? " active" : ""}`;
+        pill.innerHTML = `
+          <div class="passage-pill-top">
+            <span class="badge ${t.group === "family" ? "badge-family" : "badge-secret"}">${t.label} · ${trans}</span>
+            ${checked ? '<span class="passage-pill-done">&#10003; Done</span>' : ""}
+          </div>
+          <div class="passage-pill-ref">${day.readings[t.id].label}</div>
+        `;
+        pill.addEventListener("click", () => {
+          selectedReadTrack = t.id;
+          renderRead();
+        });
+        pillsEl.appendChild(pill);
+      }
+
+      // Update Reader Header
+      const activeTrackDef = TRACK_DEFS[selectedReadTrack];
+      const activeReading = day.readings[selectedReadTrack];
+      const activeTrans = getTrackTranslation(selectedReadTrack);
+      const secondaryTrans = activeTrans === "RVR60" ? "NKJV" : "RVR60";
+      const isDone = isReadingChecked(selectedDayIndex, selectedReadTrack);
+
+      const trackBadge = document.getElementById("readerTrackBadge");
+      trackBadge.textContent = selectedReadTrack.startsWith("s")
+        ? activeTrackDef.name.replace("Secret", "Private")
+        : activeTrackDef.name;
+      trackBadge.className = `badge ${activeTrackDef.group === "family" ? "badge-family" : "badge-secret"}`;
+
+      document.getElementById("readerPassageTitle").textContent = activeReading.label;
+      document.getElementById("readerTransBadge").textContent = activeTrans === "NVI"
+        ? "NVI · Bible Gateway"
+        : (state.parallelMode ? `${activeTrans} + ${secondaryTrans}` : activeTrans);
+
+      const parallelBtn = document.getElementById("readerParallelBtn");
+      const parallelDisabled = activeTrans === "NVI";
+      parallelBtn.disabled = parallelDisabled;
+      parallelBtn.style.opacity = parallelDisabled ? "0.45" : "1";
+      parallelBtn.classList.toggle("active", state.parallelMode && !parallelDisabled);
+      parallelBtn.setAttribute("aria-pressed", String(state.parallelMode && !parallelDisabled));
+
+      const markBtn = document.getElementById("readerMarkDoneBtn");
+      markBtn.textContent = isDone ? "✓ Completed" : "Mark Done";
+      markBtn.style.background = isDone ? "var(--success-soft)" : "";
+      markBtn.style.color = isDone ? "var(--success)" : "";
+      markBtn.style.borderColor = isDone ? "var(--success)" : "";
+
+      const audioInfo = getNviAudioInfo(activeReading.label);
+      const audioBtn = document.getElementById("readerAudioLink");
+      audioBtn.href = audioInfo.url;
+      audioBtn.innerHTML = `&#127911; ${audioInfo.shortLabel} &#8599;`;
+      audioBtn.title = audioInfo.fullLabel;
+
+      document.getElementById("readerBgLink").href = getBibleGatewayUrl(activeReading.label, activeTrans);
+
+      // Footer navigation labels
+      const currentIdx = READ_TRACK_ORDER.indexOf(selectedReadTrack);
+      document.getElementById("readerPrevPassageBtn").disabled = currentIdx === 0;
+      document.getElementById("readerPrevPassageBtn").style.opacity = currentIdx === 0 ? "0.45" : "1";
+      document.getElementById("readerNextDoneBtn").textContent = currentIdx < READ_TRACK_ORDER.length - 1
+        ? (isDone ? "Next Reading →" : "Mark Done & Next Reading →")
+        : (isDone ? "All Passages Read ✓" : "Mark Final Reading Done ✓");
+
+      // Load inline Bible text (with Bible Gateway fallback)
+      loadPassageIntoReader(activeReading.label, activeTrans);
+    }
+
+    /* ========================================================================
+       4C. RENDER: FAMILY LITURGY VIEW (30-Min Guided Family Worship)
+       ======================================================================== */
+    const LITURGY_STEP_KEYS = ["hymn", "openPrayer", "reading", "questions", "closePrayer"];
+
+    const LITURGY_COPY = {
+      en: {
+        metaSuffix: "30-Minute Family Worship Liturgy",
+        clockMeta: "30-minute family worship pace",
+        hymnTitle: "Hymn or Song of Praise",
+        hymnHint: "Begin together by singing a psalm, hymn, or spiritual song to prepare your hearts.",
+        hymnPlaceholder: "Tonight's hymn or song (e.g., Doxology, Come Thou Fount, Psalm 23)...",
+        openTitle: "Opening Prayer",
+        openPrayer: "“Heavenly Father, thank You for gathering our family around Your Word tonight. Quiet our hearts, open our eyes by Your Holy Spirit, and help us behold the beauty of Christ in the Scriptures we are about to read. Amen.”",
+        readingTitle: "Family Reading of the Day",
+        readingHint: "Read today's M'Cheyne Family passages aloud together. Checkmarks sync automatically with your tracker.",
+        questionsTitle: "Family Discussion",
+        q1: "1) What can you learn about God / how do you see Christ?",
+        q1Ph: "Attributes of God, promises, or how this passage points to Jesus...",
+        q2: "2) What can you learn about the human condition?",
+        q2Ph: "Our need, sin, weakness, faith, obedience, or heart posture...",
+        q3: "3) Where can you see the gospel or elements of the gospel?",
+        q3Ph: "Grace, redemption, sacrifice, forgiveness, hope, or renewal...",
+        closeTitle: "Closing Prayer",
+        closePrayer: "“Lord Jesus, write Your truth upon our hearts. Forgive our sins, strengthen our faith, and help our family walk in love and obedience to You. Hear the prayers we lift up to You now. Amen.”",
+        prayerNotesLabel: "Family Prayer Requests & Praises",
+        prayerNotesPh: "Pray for one another, your church, neighbors, and gratitude from today's reading..."
+      },
+      es: {
+        metaSuffix: "Liturgia Familiar de 30 Minutos",
+        clockMeta: "Ritmo de culto familiar de 30 minutos",
+        hymnTitle: "Himno o Canto de Alabanza",
+        hymnHint: "Comiencen juntos cantando un salmo, himno o cántico espiritual para preparar sus corazones.",
+        hymnPlaceholder: "Himno o canto de esta noche (ej. Doxología, Sublime Gracia, Salmo 23)...",
+        openTitle: "Oración de Apertura",
+        openPrayer: "“Padre Celestial, gracias por reunir a nuestra familia alrededor de Tu Palabra esta noche. Aplaca nuestros corazones, abre nuestros ojos por medio de Tu Espíritu Santo y ayúdanos a contemplar la hermosura de Cristo en las Escrituras que vamos a leer. Amén.”",
+        readingTitle: "Lectura Familiar del Día",
+        readingHint: "Lean juntos en voz alta los pasajes familiares de M'Cheyne de hoy. Las marcas se sincronizan automáticamente.",
+        questionsTitle: "Preguntas de Reflexión Familiar",
+        q1: "1) ¿Qué puedes aprender acerca de Dios / cómo ves a Cristo?",
+        q1Ph: "Atributos de Dios, promesas o cómo este pasaje apunta a Jesús...",
+        q2: "2) ¿Qué puedes aprender acerca de la condición humana?",
+        q2Ph: "Nuestra necesidad, pecado, debilidad, fe, obediencia o actitud del corazón...",
+        q3: "3) ¿Dónde puedes ver el evangelio o elementos del evangelio?",
+        q3Ph: "Gracia, redención, sacrificio, perdón, esperanza o renovación...",
+        closeTitle: "Oración Final",
+        closePrayer: "“Señor Jesús, graba Tu verdad en nuestros corazones. Perdona nuestros pecados, fortalece nuestra fe y ayuda a nuestra familia a caminar en amor y obediencia a Ti. Escucha las peticiones que hoy presentamos delante de Ti. Amén.”",
+        prayerNotesLabel: "Peticiones y Motivos de Gratitud Familiar",
+        prayerNotesPh: "Oren unos por otros, por su iglesia, vecinos y motivos de gratitud de la lectura de hoy..."
+      }
+    };
+
+    function getDayLiturgy(dayIndex) {
+      if (!state.liturgy[dayIndex]) {
+        state.liturgy[dayIndex] = { steps: {}, song: "", q1: "", q2: "", q3: "", prayer: "" };
+      }
+      if (!state.liturgy[dayIndex].steps) {
+        state.liturgy[dayIndex].steps = {};
+      }
+      return state.liturgy[dayIndex];
+    }
+
+    function formatLiturgyClock(totalSec) {
+      const m = Math.floor(totalSec / 60);
+      const s = totalSec % 60;
+      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    function updateLiturgyTimerUI() {
+      document.getElementById("liturgyClock").textContent = formatLiturgyClock(liturgyTimerSeconds);
+      const startBtn = document.getElementById("liturgyTimerStartBtn");
+      startBtn.textContent = liturgyTimerInterval ? "Pause" : (liturgyTimerSeconds < 30 * 60 && liturgyTimerSeconds > 0 ? "Resume" : "Start Timer");
+    }
+
+    function toggleLiturgyTimer() {
+      if (liturgyTimerInterval) {
+        clearInterval(liturgyTimerInterval);
+        liturgyTimerInterval = null;
+      } else {
+        if (liturgyTimerSeconds <= 0) liturgyTimerSeconds = 30 * 60;
+        liturgyTimerInterval = setInterval(() => {
+          liturgyTimerSeconds--;
+          updateLiturgyTimerUI();
+          if (liturgyTimerSeconds <= 0) {
+            clearInterval(liturgyTimerInterval);
+            liturgyTimerInterval = null;
+            updateLiturgyTimerUI();
+            showToast("30-minute family worship timer complete!");
+          }
+        }, 1000);
+      }
+      updateLiturgyTimerUI();
+    }
+
+    function resetLiturgyTimer() {
+      if (liturgyTimerInterval) {
+        clearInterval(liturgyTimerInterval);
+        liturgyTimerInterval = null;
+      }
+      liturgyTimerSeconds = 30 * 60;
+      updateLiturgyTimerUI();
+    }
+
+    function renderLiturgy() {
+      const day = PLAN[selectedDayIndex];
+      const todayIdx = getTodayDayIndex();
+      const entry = getDayLiturgy(selectedDayIndex);
+      const copy = LITURGY_COPY[state.liturgyLang] || LITURGY_COPY.en;
+      const displayYear = getDisplayYear();
+
+      document.getElementById("liturgyDateLabel").textContent = `${day.dateLabel}, ${displayYear}`;
+      document.getElementById("liturgyDayMeta").textContent =
+        `Day ${day.dayNumber} of 365 · ${copy.metaSuffix}` + (selectedDayIndex === todayIdx ? " · Today" : "");
+      document.getElementById("liturgyClockMeta").textContent = copy.clockMeta;
+
+      // Language toggle buttons
+      document.querySelectorAll("#liturgyLangToggle .trans-seg-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.lang === state.liturgyLang);
+      });
+
+      // Localized headings, prompts, and placeholders
+      document.getElementById("liturgyTitleHymn").textContent = copy.hymnTitle;
+      document.getElementById("liturgyHintHymn").textContent = copy.hymnHint;
+      document.getElementById("liturgySongInput").placeholder = copy.hymnPlaceholder;
+      document.getElementById("liturgyTitleOpenPrayer").textContent = copy.openTitle;
+      document.getElementById("liturgyOpenPrayerText").textContent = copy.openPrayer;
+      document.getElementById("liturgyTitleReading").textContent = copy.readingTitle;
+      document.getElementById("liturgyHintReading").textContent = copy.readingHint;
+      document.getElementById("liturgyTitleQuestions").textContent = copy.questionsTitle;
+      document.getElementById("liturgyQ1Label").textContent = copy.q1;
+      document.getElementById("liturgyQ1").placeholder = copy.q1Ph;
+      document.getElementById("liturgyQ2Label").textContent = copy.q2;
+      document.getElementById("liturgyQ2").placeholder = copy.q2Ph;
+      document.getElementById("liturgyQ3Label").textContent = copy.q3;
+      document.getElementById("liturgyQ3").placeholder = copy.q3Ph;
+      document.getElementById("liturgyTitleClosePrayer").textContent = copy.closeTitle;
+      document.getElementById("liturgyClosePrayerText").textContent = copy.closePrayer;
+      document.getElementById("liturgyPrayerNotesLabel").textContent = copy.prayerNotesLabel;
+      document.getElementById("liturgyPrayerNotes").placeholder = copy.prayerNotesPh;
+
+      // Populate saved inputs
+      document.getElementById("liturgySongInput").value = entry.song || "";
+      document.getElementById("liturgyQ1").value = entry.q1 || "";
+      document.getElementById("liturgyQ2").value = entry.q2 || "";
+      document.getElementById("liturgyQ3").value = entry.q3 || "";
+      document.getElementById("liturgyPrayerNotes").value = entry.prayer || "";
+
+      // Render Family 1 & Family 2 readings synced with main tracker
+      const readingsContainer = document.getElementById("liturgyReadingsContainer");
+      readingsContainer.innerHTML = "";
+      for (const tId of ["f1", "f2"]) {
+        const def = TRACK_DEFS[tId];
+        const reading = day.readings[tId];
+        const checked = isReadingChecked(selectedDayIndex, tId);
+        const trans = state.familyTrans;
+        const audioInfo = getNviAudioInfo(reading.label);
+
+        const box = document.createElement("div");
+        box.className = `liturgy-reading-item${checked ? " checked" : ""}`;
+        box.innerHTML = `
+          <div class="liturgy-reading-top">
+            <span class="badge badge-family">${def.name} · ${trans}</span>
+            <button type="button" class="liturgy-step-check ${checked ? "done" : ""}" data-toggle-track="${tId}">
+              ${checked ? "&#10003; Read" : "Mark Read"}
+            </button>
+          </div>
+          <div class="liturgy-reading-ref">${reading.label}</div>
+          <div class="liturgy-reading-actions">
+            <button type="button" class="card-read-btn" style="margin-top:0;" data-open-read="${tId}">Read in App &rarr;</button>
+            <a class="plan-bg-link" href="${getBibleGatewayUrl(reading.label, trans)}" target="_blank" rel="noopener noreferrer">Bible Gateway (${trans}) &#8599;</a>
+            <a class="plan-bg-link" href="${audioInfo.url}" target="_blank" rel="noopener noreferrer" title="${audioInfo.fullLabel}">&#127911; ${audioInfo.shortLabel} &#8599;</a>
+          </div>
+        `;
+
+        box.querySelector("[data-toggle-track]").addEventListener("click", () => {
+          toggleReading(selectedDayIndex, tId);
+          // Auto-mark Step 3 done when both Family 1 and Family 2 are checked
+          if (isReadingChecked(selectedDayIndex, "f1") && isReadingChecked(selectedDayIndex, "f2")) {
+            entry.steps.reading = true;
+            saveState();
+            renderLiturgy();
+          }
+        });
+
+        box.querySelector("[data-open-read]").addEventListener("click", () => {
+          selectedReadTrack = tId;
+          switchView("read");
+        });
+
+        readingsContainer.appendChild(box);
+      }
+
+      // Step completion states & progress bar
+      let completedSteps = 0;
+      for (const key of LITURGY_STEP_KEYS) {
+        const isDone = Boolean(entry.steps[key]);
+        if (isDone) completedSteps++;
+        const card = document.getElementById(`liturgyCard-${key}`);
+        if (card) {
+          card.classList.toggle("step-done", isDone);
+          const btn = card.querySelector(`.liturgy-step-check[data-step="${key}"]`);
+          if (btn) {
+            btn.classList.toggle("done", isDone);
+            btn.innerHTML = isDone ? "&#10003; Done" : "Mark Step Done";
+          }
+        }
+      }
+
+      const pct = Math.round((completedSteps / LITURGY_STEP_KEYS.length) * 100);
+      document.getElementById("liturgyStepsText").textContent =
+        `${completedSteps} of ${LITURGY_STEP_KEYS.length} liturgy steps completed`;
+      const bar = document.getElementById("liturgyProgressBar");
+      bar.style.width = `${pct}%`;
+      bar.classList.toggle("complete", pct === 100);
+
+      updateLiturgyTimerUI();
+    }
+
+    /* ========================================================================
+       5. RENDER: FULL PLAN VIEW
+       ======================================================================== */
+    function renderFullPlan() {
+      const query = document.getElementById("planSearch").value.trim().toLowerCase();
+      const monthVal = document.getElementById("planMonthFilter").value;
+      const statusVal = document.getElementById("planStatusFilter").value;
+      const activeTracks = getActiveTracks();
+      const displayYear = getDisplayYear();
+      const yearLabelMeta = state.pace === "2year-family"
+        ? `Year 1 of 2 (${displayYear} · Family)`
+        : state.pace === "2year-secret"
+          ? `Year 2 of 2 (${displayYear} · Secret)`
+          : `${displayYear} (1-Year Plan)`;
+
+      document.getElementById("planYearSelect").value = String(state.planYear);
+
+      const filtered = PLAN.filter(day => {
+        if (monthVal !== "all" && day.monthIndex !== Number(monthVal)) return false;
+
+        const complete = isDayComplete(day.dayIndex);
+        if (statusVal === "completed" && !complete) return false;
+        if (statusVal === "incomplete" && complete) return false;
+
+        if (query) {
+          const combined = [
+            `${day.dateLabel}, ${displayYear}`,
+            day.readings.f1.label,
+            day.readings.f2.label,
+            day.readings.s1.label,
+            day.readings.s2.label
+          ].join(" ").toLowerCase();
+          if (!combined.includes(query)) return false;
+        }
+        return true;
+      });
+
+      document.getElementById("planCountLabel").textContent =
+        `Showing ${filtered.length} of 365 days · ${yearLabelMeta}`;
+
+      const container = document.getElementById("planListContainer");
+      container.innerHTML = "";
+
+      const frag = document.createDocumentFragment();
+      const trackOrder = ["f1", "f2", "s1", "s2"];
+
+      for (const day of filtered) {
+        const complete = isDayComplete(day.dayIndex);
+        const hasNote = Boolean((state.notes[day.dayIndex] || "").trim());
+        const weekday = getWeekdayShort(day.monthIndex, day.dayOfMonth, displayYear);
+        const yearBadge = state.pace === "2year-family" ? "Yr 1 · " : state.pace === "2year-secret" ? "Yr 2 · " : "";
+
+        const row = document.createElement("div");
+        row.className = `plan-day-row${complete ? " day-complete" : ""}`;
+
+        const dateDiv = document.createElement("div");
+        dateDiv.className = "plan-day-date";
+        dateDiv.title = "Open in Today view";
+        dateDiv.innerHTML = `<strong>${day.shortDate}, ${displayYear}</strong><span>${yearBadge}${weekday} · Day ${day.dayNumber}</span>`;
+        dateDiv.addEventListener("click", () => {
+          selectedDayIndex = day.dayIndex;
+          switchView("today");
+        });
+
+        const chipsDiv = document.createElement("div");
+        chipsDiv.className = "plan-chips";
+
+        for (const tId of trackOrder) {
+          const checked = isReadingChecked(day.dayIndex, tId);
+          const isActive = activeTracks.includes(tId);
+          const btn = document.createElement("button");
+          btn.className = `plan-chip${checked ? " checked" : ""}${!isActive ? " dimmed" : ""}`;
+          btn.innerHTML = `
+            <span class="chip-dot">${checked ? "&#10003;" : ""}</span>
+            <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${day.readings[tId].label}</span>
+          `;
+          btn.title = `${TRACK_DEFS[tId].name}: ${day.readings[tId].label}`;
+          btn.addEventListener("click", () => toggleReading(day.dayIndex, tId));
+          chipsDiv.appendChild(btn);
+        }
+
+        const noteBtn = document.createElement("button");
+        noteBtn.className = `plan-note-btn${hasNote ? " has-note" : ""}`;
+        noteBtn.textContent = hasNote ? "View Note" : "+ Note";
+        noteBtn.addEventListener("click", () => {
+          selectedDayIndex = day.dayIndex;
+          switchView("today");
+          setTimeout(() => document.getElementById("dailyNotesInput").focus(), 100);
+        });
+
+        const bgLink = document.createElement("a");
+        bgLink.className = "plan-bg-link";
+        bgLink.href = getBibleGatewayUrl(`${day.readings.f1.label};${day.readings.f2.label}`, state.familyTrans);
+        bgLink.target = "_blank";
+        bgLink.rel = "noopener noreferrer";
+        bgLink.title = `Open Family readings on Bible Gateway (${state.familyTrans})`;
+        bgLink.innerHTML = "BG &#8599;";
+
+        const dayAudio = getBestVivaAudioForDay(day);
+        const audioLink = document.createElement("a");
+        audioLink.className = "plan-bg-link";
+        audioLink.style.background = "var(--secret-soft)";
+        audioLink.style.color = "var(--secret-color)";
+        audioLink.href = dayAudio.url;
+        audioLink.target = "_blank";
+        audioLink.rel = "noopener noreferrer";
+        audioLink.title = `Listen to ${dayAudio.readingLabel} (${dayAudio.shortLabel})`;
+        audioLink.innerHTML = "&#127911; Viva";
+
+        const doneAllBtn = document.createElement("button");
+        doneAllBtn.className = `plan-done-btn${complete ? " done" : ""}`;
+        doneAllBtn.innerHTML = complete ? "&#10003; Done" : "&#10003; All";
+        doneAllBtn.title = complete
+          ? "Uncheck all active readings for this day"
+          : "Complete all active readings for this day";
+        doneAllBtn.addEventListener("click", () => toggleDayComplete(day.dayIndex));
+
+        const actionsCol = document.createElement("div");
+        actionsCol.className = "plan-actions-col";
+        actionsCol.appendChild(doneAllBtn);
+        actionsCol.appendChild(audioLink);
+        actionsCol.appendChild(bgLink);
+        actionsCol.appendChild(noteBtn);
+
+        row.appendChild(dateDiv);
+        row.appendChild(chipsDiv);
+        row.appendChild(actionsCol);
+        frag.appendChild(row);
+      }
+
+      container.appendChild(frag);
+    }
+
+    /* ========================================================================
+       6. RENDER: DASHBOARD VIEW
+       ======================================================================== */
+    function renderDashboard() {
+      const activeTracks = getActiveTracks();
+      const totalPossible = 365 * activeTracks.length;
+
+      let activeDone = 0;
+      let fullDaysDone = 0;
+      let familyDone = 0;
+      let secretDone = 0;
+
+      const trackCounts = { f1: 0, f2: 0, s1: 0, s2: 0 };
+      const monthDone = new Array(12).fill(0);
+      const monthTotal = MONTHS.map(m => m.days * activeTracks.length);
+
+      for (const day of PLAN) {
+        let dayAllActive = true;
+        for (const tId of ["f1", "f2", "s1", "s2"]) {
+          const done = isReadingChecked(day.dayIndex, tId);
+          if (done) {
+            trackCounts[tId]++;
+            if (tId === "f1" || tId === "f2") familyDone++;
+            else secretDone++;
+          }
+          if (activeTracks.includes(tId)) {
+            if (done) {
+              activeDone++;
+              monthDone[day.monthIndex]++;
+            } else {
+              dayAllActive = false;
+            }
+          }
+        }
+        if (dayAllActive) fullDaysDone++;
+      }
+
+      // Compute current streak ending at today (or yesterday if today isn't finished yet)
+      const todayIdx = getTodayDayIndex();
+      let streak = 0;
+      let cursor = isDayComplete(todayIdx) ? todayIdx : todayIdx - 1;
+      while (cursor >= 0 && isDayComplete(cursor)) {
+        streak++;
+        cursor--;
+      }
+
+      const overallPct = ((activeDone / totalPossible) * 100).toFixed(1);
+      document.getElementById("statOverallPct").textContent = `${overallPct}%`;
+      document.getElementById("statOverallSub").textContent =
+        `${activeDone.toLocaleString()} / ${totalPossible.toLocaleString()} readings`;
+      document.getElementById("statDaysDone").textContent = fullDaysDone;
+      document.getElementById("statStreak").textContent = streak;
+      document.getElementById("statFamSec").textContent = `${familyDone} / ${secretDone}`;
+
+      // 4-Track Breakdown
+      const trackContainer = document.getElementById("trackBreakdownContainer");
+      trackContainer.innerHTML = "";
+      for (const tId of ["f1", "f2", "s1", "s2"]) {
+        const def = TRACK_DEFS[tId];
+        const count = trackCounts[tId];
+        const pct = Math.round((count / 365) * 100);
+        const isActive = activeTracks.includes(tId);
+
+        const item = document.createElement("div");
+        item.className = "track-bar-item";
+        item.style.opacity = isActive ? "1" : "0.5";
+        item.innerHTML = `
+          <div class="track-bar-label">
+            <span><strong>${def.name}</strong> <span style="color:var(--text-muted); font-size:0.78rem;">(${def.subtitle})</span></span>
+            <span>${count} / 365 (${pct}%)</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill ${pct === 100 ? "complete" : ""}" style="width:${pct}%;"></div>
+          </div>
+        `;
+        trackContainer.appendChild(item);
+      }
+
+      // Pace Summary
+      const paceTexts = {
+        "1year": "You are on the classic 1-Year Plan (4 readings per day), completing the Old Testament once and the New Testament & Psalms twice.",
+        "2year-family": "You are on the 2-Year Plan (Year 1: Family Tracks). Focus on Family 1 & Family 2 (2 readings per day).",
+        "2year-secret": "You are on the 2-Year Plan (Year 2: Secret Tracks). Focus on Secret 1 & Secret 2 (2 readings per day)."
+      };
+      document.getElementById("paceSummaryText").textContent = paceTexts[state.pace];
+      document.getElementById("dashFamilyPct").textContent = `${Math.round((familyDone / 730) * 100)}%`;
+      document.getElementById("dashSecretPct").textContent = `${Math.round((secretDone / 730) * 100)}%`;
+
+      // 12-Month Bar Chart
+      const chart = document.getElementById("monthChartContainer");
+      chart.innerHTML = "";
+      for (let m = 0; m < 12; m++) {
+        const pct = Math.round((monthDone[m] / monthTotal[m]) * 100);
+        const col = document.createElement("div");
+        col.className = "month-col";
+        col.title = `${MONTHS[m].name}: ${monthDone[m]} / ${monthTotal[m]} (${pct}%)`;
+        col.innerHTML = `
+          <span class="month-pct">${pct}%</span>
+          <div class="month-bar-wrap">
+            <div class="month-bar-fill ${pct === 100 ? "complete" : ""}" style="height:${pct}%;"></div>
+          </div>
+          <span class="month-name">${MONTHS[m].short}</span>
+        `;
+        chart.appendChild(col);
+      }
+    }
+
+    /* ========================================================================
+       7. RENDER: 66-BOOK CHECKLIST VIEW
+       ======================================================================== */
+    function computeAutoBookCompletion() {
+      // Track how many scheduled appearances each book has in Family vs Secret tracks
+      const stats = {};
+      for (const b of BIBLE_BOOKS) {
+        stats[b.name] = { fTotal: 0, fDone: 0, sTotal: 0, sDone: 0 };
+      }
+
+      for (const day of PLAN) {
+        for (const tId of ["f1", "f2", "s1", "s2"]) {
+          const isFam = tId === "f1" || tId === "f2";
+          const done = isReadingChecked(day.dayIndex, tId);
+          for (const bookName of day.readings[tId].books) {
+            if (!stats[bookName]) continue;
+            if (isFam) {
+              stats[bookName].fTotal++;
+              if (done) stats[bookName].fDone++;
+            } else {
+              stats[bookName].sTotal++;
+              if (done) stats[bookName].sDone++;
+            }
+          }
+        }
+      }
+      return stats;
+    }
+
+    function renderBooks() {
+      const autoStats = computeAutoBookCompletion();
+      const filtered = BIBLE_BOOKS.filter(b =>
+        selectedTestament === "all" ? true : b.t === selectedTestament
+      );
+
+      let completedBooks = 0;
+      const grid = document.getElementById("booksGridContainer");
+      grid.innerHTML = "";
+
+      for (const book of filtered) {
+        const st = autoStats[book.name];
+        // Auto-completion: if a book has 1 read, check whichever group contains it; if 2 reads, Family = 1st, Secret = 2nd
+        const auto1 = book.reads === 2
+          ? (st.fTotal > 0 && st.fDone === st.fTotal)
+          : ((st.fTotal > 0 && st.fDone === st.fTotal) || (st.sTotal > 0 && st.sDone === st.sTotal));
+        const auto2 = book.reads === 2 && st.sTotal > 0 && st.sDone === st.sTotal;
+
+        const key1 = `${book.name}-1`;
+        const key2 = `${book.name}-2`;
+
+        const done1 = state.bookManual[key1] !== undefined ? state.bookManual[key1] : auto1;
+        const done2 = book.reads === 2
+          ? (state.bookManual[key2] !== undefined ? state.bookManual[key2] : auto2)
+          : true;
+
+        if (done1 && done2) completedBooks++;
+
+        const card = document.createElement("div");
+        card.className = "book-card";
+
+        card.innerHTML = `
+          <div class="book-card-top">
+            <div>
+              <div class="book-name">${book.name}</div>
+              <div class="book-chapters">${book.ch} ${book.ch === 1 ? "chapter" : "chapters"} · ${book.t}</div>
+            </div>
+            ${done1 && done2 ? '<span class="badge badge-success">Done</span>' : ""}
+          </div>
+          <div class="book-checks">
+            <button class="book-check-btn ${done1 ? "done" : ""}" data-key="${key1}">
+              ${done1 ? "&#10003;" : ""} 1st Read
+            </button>
+            ${book.reads === 2 ? `
+              <button class="book-check-btn ${done2 ? "done" : ""}" data-key="${key2}">
+                ${done2 ? "&#10003;" : ""} 2nd Read
+              </button>
+            ` : ""}
+          </div>
+        `;
+
+        card.querySelectorAll(".book-check-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const k = btn.dataset.key;
+            const currentlyDone = btn.classList.contains("done");
+            state.bookManual[k] = !currentlyDone;
+            saveState();
+            renderBooks();
+          });
+        });
+
+        grid.appendChild(card);
+      }
+
+      document.getElementById("booksSummaryLabel").textContent =
+        `${completedBooks} of ${filtered.length} books completed`;
+    }
+
+    /* ========================================================================
+       8. NAVIGATION & EVENT WIRING
+       ======================================================================== */
+    function switchView(viewName) {
+      currentView = viewName;
+      document.querySelectorAll(".nav-tab").forEach(tab => {
+        tab.classList.toggle("active", tab.dataset.view === viewName);
+      });
+      document.querySelectorAll(".view-section").forEach(sec => {
+        sec.classList.toggle("active", sec.id === `view-${viewName}`);
+      });
+      renderCurrentView();
+    }
+
+    function renderCurrentView() {
+      if (currentView === "today") renderToday();
+      else if (currentView === "read") renderRead();
+      else if (currentView === "liturgy") renderLiturgy();
+      else if (currentView === "plan") renderFullPlan();
+      else if (currentView === "dashboard") renderDashboard();
+      else if (currentView === "books") renderBooks();
+    }
+
+    function initApp() {
+      // Populate Plan Start Year dropdown
+      const yearSelect = document.getElementById("planYearSelect");
+      const currentYr = new Date().getFullYear();
+      const minYr = Math.min(currentYr - 2, state.planYear);
+      const maxYr = Math.max(currentYr + 5, state.planYear);
+      for (let y = minYr; y <= maxYr; y++) {
+        const opt = document.createElement("option");
+        opt.value = String(y);
+        opt.textContent = `Start: ${y}`;
+        yearSelect.appendChild(opt);
+      }
+      yearSelect.value = String(state.planYear);
+
+      // Populate Month Filter dropdown
+      const monthSelect = document.getElementById("planMonthFilter");
+      MONTHS.forEach((m, idx) => {
+        const opt = document.createElement("option");
+        opt.value = String(idx);
+        opt.textContent = m.name;
+        monthSelect.appendChild(opt);
+      });
+
+      // Apply saved theme, pace & translations
+      applyTheme();
+      document.getElementById("paceSelect").value = state.pace;
+      updateTranslationToggles();
+
+      // Navigation tabs
+      document.querySelectorAll(".nav-tab").forEach(tab => {
+        tab.addEventListener("click", () => switchView(tab.dataset.view));
+      });
+
+      // Pace selector
+      document.getElementById("paceSelect").addEventListener("change", e => {
+        state.pace = e.target.value;
+        saveState();
+        renderCurrentView();
+        showToast("Reading pace updated.");
+      });
+
+      // Theme toggle
+      document.getElementById("themeToggle").addEventListener("click", () => {
+        state.theme = state.theme === "dark" ? "light" : "dark";
+        applyTheme();
+        saveState();
+      });
+
+      // Today controls
+      document.getElementById("prevDayBtn").addEventListener("click", () => {
+        selectedDayIndex = (selectedDayIndex + 364) % 365;
+        renderToday();
+      });
+
+      document.getElementById("nextDayBtn").addEventListener("click", () => {
+        selectedDayIndex = (selectedDayIndex + 1) % 365;
+        renderToday();
+      });
+
+      document.getElementById("jumpTodayBtn").addEventListener("click", () => {
+        selectedDayIndex = getTodayDayIndex();
+        renderToday();
+      });
+
+      document.getElementById("markAllDoneBtn").addEventListener("click", () => {
+        const active = getActiveTracks();
+        const allDone = active.every(t => isReadingChecked(selectedDayIndex, t));
+        for (const t of active) {
+          const key = `${selectedDayIndex}-${t}`;
+          if (allDone) delete state.checked[key];
+          else state.checked[key] = true;
+        }
+        saveState();
+        renderToday();
+      });
+
+      // Read view controls
+      document.getElementById("readPrevDayBtn").addEventListener("click", () => {
+        selectedDayIndex = (selectedDayIndex + 364) % 365;
+        renderRead();
+      });
+
+      document.getElementById("readNextDayBtn").addEventListener("click", () => {
+        selectedDayIndex = (selectedDayIndex + 1) % 365;
+        renderRead();
+      });
+
+      document.getElementById("readJumpTodayBtn").addEventListener("click", () => {
+        selectedDayIndex = getTodayDayIndex();
+        renderRead();
+      });
+
+      document.querySelectorAll("#familyTransToggle .trans-seg-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.familyTrans = btn.dataset.trans;
+          saveState();
+          renderRead();
+          showToast(`Family translation set to ${state.familyTrans}.`);
+        });
+      });
+
+      document.querySelectorAll("#privateTransToggle .trans-seg-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.privateTrans = btn.dataset.trans;
+          saveState();
+          renderRead();
+          showToast(`Private translation set to ${state.privateTrans}.`);
+        });
+      });
+
+      document.getElementById("readerParallelBtn").addEventListener("click", () => {
+        state.parallelMode = !state.parallelMode;
+        saveState();
+        renderRead();
+        showToast(state.parallelMode ? "Parallel mode (RVR60 + NKJV) on." : "Single translation view.");
+      });
+
+      document.getElementById("readerCopyBtn").addEventListener("click", copyCurrentPassage);
+
+      document.getElementById("readerFontDown").addEventListener("click", () => {
+        state.readerFontSize = Math.max(14, state.readerFontSize - 2);
+        document.getElementById("readerBody").style.fontSize = `${state.readerFontSize}px`;
+        saveState();
+      });
+
+      document.getElementById("readerFontUp").addEventListener("click", () => {
+        state.readerFontSize = Math.min(28, state.readerFontSize + 2);
+        document.getElementById("readerBody").style.fontSize = `${state.readerFontSize}px`;
+        saveState();
+      });
+
+      document.getElementById("readerMarkDoneBtn").addEventListener("click", () => {
+        toggleReading(selectedDayIndex, selectedReadTrack);
+      });
+
+      document.getElementById("readerPrevPassageBtn").addEventListener("click", () => {
+        const idx = READ_TRACK_ORDER.indexOf(selectedReadTrack);
+        if (idx > 0) {
+          selectedReadTrack = READ_TRACK_ORDER[idx - 1];
+          renderRead();
+          document.getElementById("readerCard").scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      });
+
+      document.getElementById("readerNextDoneBtn").addEventListener("click", () => {
+        const key = `${selectedDayIndex}-${selectedReadTrack}`;
+        if (!state.checked[key]) {
+          state.checked[key] = true;
+          saveState();
+        }
+        const idx = READ_TRACK_ORDER.indexOf(selectedReadTrack);
+        if (idx < READ_TRACK_ORDER.length - 1) {
+          selectedReadTrack = READ_TRACK_ORDER[idx + 1];
+          renderRead();
+          document.getElementById("readerCard").scrollIntoView({ behavior: "smooth", block: "start" });
+        } else {
+          renderRead();
+          showToast("All 4 readings for the day completed!");
+        }
+      });
+
+      // Daily notes auto-save
+      document.getElementById("dailyNotesInput").addEventListener("input", e => {
+        state.notes[selectedDayIndex] = e.target.value;
+        clearTimeout(noteSaveTimer);
+        noteSaveTimer = setTimeout(() => {
+          saveState();
+          const status = document.getElementById("noteSaveStatus");
+          status.classList.add("visible");
+          setTimeout(() => status.classList.remove("visible"), 1500);
+        }, 350);
+      });
+
+      // Family Liturgy controls
+      document.getElementById("liturgyPrevDayBtn").addEventListener("click", () => {
+        selectedDayIndex = (selectedDayIndex + 364) % 365;
+        renderLiturgy();
+      });
+
+      document.getElementById("liturgyNextDayBtn").addEventListener("click", () => {
+        selectedDayIndex = (selectedDayIndex + 1) % 365;
+        renderLiturgy();
+      });
+
+      document.getElementById("liturgyJumpTodayBtn").addEventListener("click", () => {
+        selectedDayIndex = getTodayDayIndex();
+        renderLiturgy();
+      });
+
+      document.querySelectorAll("#liturgyLangToggle .trans-seg-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.liturgyLang = btn.dataset.lang;
+          saveState();
+          renderLiturgy();
+        });
+      });
+
+      document.getElementById("liturgyTimerStartBtn").addEventListener("click", toggleLiturgyTimer);
+      document.getElementById("liturgyTimerResetBtn").addEventListener("click", resetLiturgyTimer);
+
+      document.querySelectorAll("#view-liturgy .liturgy-step-check[data-step]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const stepKey = btn.dataset.step;
+          const entry = getDayLiturgy(selectedDayIndex);
+          entry.steps[stepKey] = !entry.steps[stepKey];
+          saveState();
+          renderLiturgy();
+        });
+      });
+
+      const liturgyFieldMap = [
+        ["liturgySongInput", "song"],
+        ["liturgyQ1", "q1"],
+        ["liturgyQ2", "q2"],
+        ["liturgyQ3", "q3"],
+        ["liturgyPrayerNotes", "prayer"]
+      ];
+      for (const [elId, field] of liturgyFieldMap) {
+        document.getElementById(elId).addEventListener("input", e => {
+          const entry = getDayLiturgy(selectedDayIndex);
+          entry[field] = e.target.value;
+          clearTimeout(liturgySaveTimer);
+          liturgySaveTimer = setTimeout(() => {
+            saveState();
+            const status = document.getElementById("liturgySaveStatus");
+            status.classList.add("visible");
+            setTimeout(() => status.classList.remove("visible"), 1500);
+          }, 350);
+        });
+      }
+
+      // Full Plan filters
+      document.getElementById("planSearch").addEventListener("input", renderFullPlan);
+      document.getElementById("planYearSelect").addEventListener("change", e => {
+        state.planYear = Number(e.target.value);
+        saveState();
+        renderCurrentView();
+        showToast(`Plan start year set to ${state.planYear}.`);
+      });
+      document.getElementById("planMonthFilter").addEventListener("change", renderFullPlan);
+      document.getElementById("planStatusFilter").addEventListener("change", renderFullPlan);
+
+      // Books testament filter
+      document.querySelectorAll(".pill-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          selectedTestament = btn.dataset.testament;
+          document.querySelectorAll(".pill-btn").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          renderBooks();
+        });
+      });
+
+      // Settings Modal
+      const modal = document.getElementById("settingsModal");
+      document.getElementById("settingsBtn").addEventListener("click", () => {
+        modal.classList.add("open");
+      });
+      document.getElementById("closeSettingsBtn").addEventListener("click", () => {
+        modal.classList.remove("open");
+      });
+      modal.addEventListener("click", e => {
+        if (e.target === modal) modal.classList.remove("open");
+      });
+
+      // Export JSON
+      document.getElementById("exportJsonBtn").addEventListener("click", () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `mcheyne-tracker-backup-${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast("Backup exported!");
+      });
+
+      // Import JSON
+      document.getElementById("importJsonInput").addEventListener("change", e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          try {
+            const imported = JSON.parse(ev.target.result);
+            state = {
+              checked: imported.checked || {},
+              notes: imported.notes || {},
+              bookManual: imported.bookManual || {},
+              liturgy: imported.liturgy || {},
+              liturgyLang: imported.liturgyLang === "es" ? "es" : "en",
+              pace: imported.pace || "1year",
+              planYear: Number.isInteger(Number(imported.planYear)) ? Number(imported.planYear) : new Date().getFullYear(),
+              theme: imported.theme || state.theme,
+              familyTrans: normalizeTrans(imported.familyTrans, "RVR60"),
+              privateTrans: normalizeTrans(imported.privateTrans, "NKJV"),
+              parallelMode: Boolean(imported.parallelMode),
+              readerFontSize: imported.readerFontSize || 18
+            };
+            saveState();
+            applyTheme();
+            document.getElementById("paceSelect").value = state.pace;
+            updateTranslationToggles();
+            renderCurrentView();
+            modal.classList.remove("open");
+            showToast("Backup restored successfully!");
+          } catch (err) {
+            showToast("Invalid JSON backup file.");
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = "";
+      });
+
+      // Reset Progress (in-app two-step confirmation, no confirm/alert)
+      const resetArea = document.getElementById("resetConfirmArea");
+      function attachResetTrigger() {
+        resetArea.innerHTML = `<button id="requestResetBtn" class="btn btn-secondary" style="color:#c53030;">Reset All Progress</button>`;
+        document.getElementById("requestResetBtn").addEventListener("click", () => {
+          resetArea.innerHTML = `
+            <button id="confirmResetBtn" class="btn btn-danger">Confirm Reset</button>
+            <button id="cancelResetBtn" class="btn btn-secondary">Cancel</button>
+          `;
+          document.getElementById("confirmResetBtn").addEventListener("click", () => {
+            state.checked = {};
+            state.notes = {};
+            state.bookManual = {};
+            state.liturgy = {};
+            saveState();
+            renderCurrentView();
+            modal.classList.remove("open");
+            attachResetTrigger();
+            showToast("All progress has been reset.");
+          });
+          document.getElementById("cancelResetBtn").addEventListener("click", attachResetTrigger);
+        });
+      }
+      attachResetTrigger();
+
+      // Initial render
+      renderToday();
+    }
+
+    window.addEventListener("DOMContentLoaded", initApp);
+  </script>
+</body>
+</html>
